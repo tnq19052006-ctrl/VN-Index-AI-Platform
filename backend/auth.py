@@ -127,6 +127,14 @@ def _get_signing_secret() -> bytes:
     return _CACHED_SECRET.encode('utf-8')
 
 
+def has_any_user() -> bool:
+    """Return True if at least one user exists in the database."""
+    ensure_auth_tables()
+    with vn_market._db() as con:
+        row = con.execute("SELECT 1 FROM users LIMIT 1").fetchone()
+    return row is not None
+
+
 def authenticate_user(username: str, password: str) -> Optional[Dict[str, Any]]:
     """Validate credentials and return user dict if valid, else None."""
     ensure_auth_tables()

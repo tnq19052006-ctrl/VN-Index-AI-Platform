@@ -95,6 +95,11 @@ def health():
 
 @app.post('/api/auth/login')
 def auth_login(payload: LoginRequest, response: Response):
+    if not auth.has_any_user():
+        raise HTTPException(
+            status_code=503,
+            detail='Hệ thống chưa có tài khoản nào. Vui lòng cấu hình DEFAULT_ADMIN_USER và DEFAULT_ADMIN_PASS trong Environment Variables (Render / .env).'
+        )
     user = auth.authenticate_user(payload.username, payload.password)
     if not user:
         raise HTTPException(status_code=401, detail='Sai tên đăng nhập hoặc mật khẩu.')
