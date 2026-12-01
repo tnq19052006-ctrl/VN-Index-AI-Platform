@@ -1,0 +1,3942 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VN-Index AI | Professional Financial Trading Platform</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e1626'/%3E%3Cpath d='M6 22 L13 14 L19 18 L26 8' stroke='%2310b981' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='26' cy='8' r='2' fill='%2310b981'/%3E%3C/svg%3E" />
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-base: #080c14;
+      --bg-card: #0e1626;
+      --bg-card-hover: #131d31;
+      --bg-elevated: #162238;
+      --border-subtle: #1c2a40;
+      --border-focus: #3b82f6;
+
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --vn-green: #22c55e;
+      --vn-red: #ef4444;
+      --vn-yellow: #eab308;
+      --vn-purple: #a855f7;
+      --vn-cyan: #06b6d4;
+      --blue-accent: #3b82f6;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: #22324b; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #324768; }
+
+    /* TICKER HEADER BAR */
+    .top-ticker-bar {
+      background: #060910;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      overflow-x: auto;
+      white-space: nowrap;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .ticker-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .ticker-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 2px 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .ticker-sym { font-weight: 700; color: #cbd5e1; }
+    .ticker-val { font-family: var(--font-mono); font-weight: 700; }
+    .ticker-chg { font-family: var(--font-mono); font-size: 11px; }
+
+    .market-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--vn-green);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+    .dot-live {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--vn-green);
+      box-shadow: 0 0 8px var(--vn-green);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* HEADER & BRANDING */
+    header {
+      background: linear-gradient(180deg, #0a1120 0%, #080c14 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 18px; color: #fff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+    .brand-title span {
+      background: linear-gradient(90deg, #34d399, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--blue-accent);
+      color: #fff;
+    }
+    .btn-primary {
+      background: #1d4ed8;
+      border-color: #2563eb;
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #2563eb;
+      box-shadow: 0 0 12px rgba(37, 99, 235, 0.4);
+    }
+    .btn-success {
+      background: #065f46;
+      border-color: #059669;
+      color: #fff;
+    }
+    .btn-success:hover {
+      background: #059669;
+    }
+
+    /* NAVIGATION TABS (FIINTRADE / FIREANT STYLE) */
+    .module-nav {
+      background: #090e1a;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 16px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .module-tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .module-tab-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .module-tab-btn.active {
+      color: #60a5fa;
+      border-bottom-color: #3b82f6;
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    /* MAIN APP CONTAINER */
+    .main-container {
+      max-width: 1720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* MODULE PAGES (TABS) */
+    .module-page {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .module-page.active-page {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* CARDS & GRIDS */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+    .col-12 { grid-column: span 12; }
+    .col-8 { grid-column: span 8; }
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+
+    @media (max-width: 1200px) {
+      .col-8, .col-4, .col-6, .col-3 { grid-column: span 12; }
+    }
+
+    .main-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* TABLES STYLING */
+    .table-container {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: #090e1a;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: right;
+    }
+    table.data-table th {
+      background: #111a2e;
+      color: #94a3b8;
+      padding: 8px 10px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+    table.data-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      white-space: nowrap;
+      font-family: var(--font-mono);
+    }
+    table.data-table tr:hover {
+      background: rgba(59, 130, 246, 0.08);
+      cursor: pointer;
+    }
+
+    /* BOARD BID/ASK DEPTH TABLE */
+    table.board-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      text-align: right;
+    }
+    table.board-table th, table.board-table td {
+      padding: 6px 8px;
+      border: 1px solid #162033;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+    }
+    table.board-table th {
+      background: #0d1527;
+      color: #94a3b8;
+      font-weight: 600;
+      text-align: center;
+    }
+    table.board-table td.cell-buy { background: rgba(34, 197, 94, 0.04); color: var(--vn-green); }
+    table.board-table td.cell-sell { background: rgba(239, 68, 68, 0.04); color: var(--vn-red); }
+    table.board-table td.cell-match { background: rgba(59, 130, 246, 0.08); font-weight: 700; }
+
+    /* COLORS */
+    .up { color: var(--vn-green) !important; }
+    .down { color: var(--vn-red) !important; }
+    .ref { color: var(--vn-yellow) !important; }
+    .ceil { color: var(--vn-purple) !important; font-weight: 700; }
+    .floor { color: var(--vn-cyan) !important; font-weight: 700; }
+
+    /* BADGES */
+    .badge-signal {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-block;
+      text-align: center;
+      font-family: var(--font-sans);
+    }
+    .badge-buy-strong { background: rgba(34, 197, 94, 0.2); color: var(--vn-green); border: 1px solid var(--vn-green); }
+    .badge-accumulate { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #3b82f6; }
+    .badge-watch { background: rgba(234, 179, 8, 0.2); color: var(--vn-yellow); border: 1px solid var(--vn-yellow); }
+
+    /* STAT TILES */
+    .stat-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .stat-tile-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .stat-tile-val { font-size: 20px; font-weight: 800; font-family: var(--font-mono); }
+    .stat-tile-sub { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+    /* HEATMAP VISUAL GRID */
+    .heatmap-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      background: #090e1a;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+    .heatmap-tile {
+      border-radius: 4px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      min-width: 75px;
+      min-height: 55px;
+      flex-grow: 1;
+    }
+    .heatmap-tile:hover {
+      transform: scale(1.04);
+      filter: brightness(1.2);
+      z-index: 10;
+    }
+    .heatmap-sym { font-weight: 800; font-size: 12px; color: #fff; }
+    .heatmap-pct { font-family: var(--font-mono); font-size: 11px; font-weight: 700; margin-top: 2px; }
+
+    /* SECTOR ROTATION QUADRANTS */
+    .rotation-matrix {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .quadrant-box {
+      background: #0a1120;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 140px;
+    }
+    .quadrant-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* COPILOT CHAT BOX */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 600px;
+      background: #090e1a;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .chat-msg {
+      max-width: 88%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .chat-msg-user {
+      align-self: flex-end;
+      background: #1e3a8a;
+      color: #fff;
+      border-bottom-right-radius: 2px;
+    }
+    .chat-msg-ai {
+      align-self: flex-start;
+      background: #131e33;
+      color: #e2e8f0;
+      border: 1px solid var(--border-subtle);
+      border-bottom-left-radius: 2px;
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      background: #0d1527;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .chat-input {
+      flex: 1;
+      background: #060a14;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 8px 12px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+    .chat-input:focus { border-color: var(--blue-accent); }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(4, 8, 16, 0.85);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 16px;
+    }
+    .modal-content {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 950px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--bg-card);
+      z-index: 10;
+    }
+    .modal-body { padding: 20px; }
+
+    /* INPUTS & SELECTS */
+    .form-control {
+      background: #090e1a;
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--blue-accent); }
+
+    /* AUTHENTICATION LOGIN GATE */
+    body.auth-locked > :not(#loginOverlay) {
+      display: none !important;
+    }
+    #loginOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(34, 197, 94, 0.12), transparent 45%),
+        var(--bg-base);
+    }
+    body.auth-locked #loginOverlay {
+      display: flex;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(180deg, #10192b 0%, #0b1220 100%);
+      border: 1px solid #22324d;
+      border-radius: 14px;
+      padding: 30px 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .login-brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+      flex-shrink: 0;
+    }
+    .login-field {
+      margin-bottom: 14px;
+    }
+    .login-field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .login-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .login-input {
+      width: 100%;
+      background: #070b14;
+      border: 1px solid #23334e;
+      color: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .login-input:focus {
+      border-color: var(--blue-accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+    .login-toggle-pw {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 4px;
+    }
+    .login-toggle-pw:hover { color: #e2e8f0; }
+    .login-error {
+      display: none;
+      margin-bottom: 14px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 12px;
+    }
+    .login-submit-btn {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .login-submit-btn:hover { opacity: 0.94; }
+    .login-submit-btn:active { transform: scale(0.99); }
+    .login-submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      color: #93c5fd;
+      font-size: 12px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="auth-locked">
+
+  <!-- ========================================================
+       AUTHENTICATION LOGIN OVERLAY
+       ======================================================== -->
+  <div id="loginOverlay">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-brand-icon">AI</div>
+        <div>
+          <div style="font-size:17px; font-weight:800; color:#fff; letter-spacing:0.2px;">
+            VN-INDEX <span style="color:var(--vn-green);">AI PLATFORM</span>
+          </div>
+          <div style="font-size:11.5px; color:var(--text-dim);">
+            Đăng nhập để truy cập hệ thống phân tích &amp; danh mục
+          </div>
+        </div>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+        <div class="login-field">
+          <label for="loginUsername">Tài khoản</label>
+          <input
+            type="text"
+            id="loginUsername"
+            class="login-input"
+            placeholder="Nhập tên tài khoản"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="login-field">
+          <label for="loginPassword">Mật khẩu</label>
+          <div class="login-input-wrap">
+            <input
+              type="password"
+              id="loginPassword"
+              class="login-input"
+              style="padding-right: 38px;"
+              placeholder="Nhập mật khẩu"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="login-toggle-pw" onclick="toggleLoginPassword()" title="Hiện / Ẩn mật khẩu">
+              👁️
+            </button>
+          </div>
+        </div>
+
+        <div id="loginError" class="login-error"></div>
+
+        <button type="submit" id="loginSubmitBtn" class="login-submit-btn">
+          🔐 Đăng Nhập Hệ Thống
+        </button>
+      </form>
+
+      <div style="margin-top:16px; padding-top:12px; border-top:1px solid #1b283f; font-size:11px; color:var(--text-dim); text-align:center;">
+        Phiên đăng nhập được bảo vệ bằng mã hóa PBKDF2 &amp; chữ ký HMAC-SHA256.
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       TOP TICKER BAR (CONTINUOUS LIVE MARKET INDICATORS)
+       ======================================================== -->
+  <div class="top-ticker-bar">
+    <div class="ticker-group">
+      <div class="market-badge" id="marketSessionBadge">
+        <span class="dot-live"></span>
+        <span id="sessionStatusText">HOSE • Khớp Lệnh Liên Tục</span>
+      </div>
+
+      <div class="ticker-item">
+        <span class="ticker-sym">VN-INDEX</span>
+        <span class="ticker-val" id="top_vnindex">—</span>
+        <span class="ticker-chg" id="top_vnindex_chg">—</span>
+      </div>
+
+      <div class="ticker-item">
+        <span class="ticker-sym">VN30</span>
+        <span class="ticker-val" id="top_vn30">—</span>
+        <span class="ticker-chg" id="top_vn30_chg">—</span>
+      </div>
+
+      <div class="ticker-item">
+        <span class="ticker-sym">HNX</span>
+        <span class="ticker-val" id="top_hnx">—</span>
+        <span class="ticker-chg" id="top_hnx_chg">—</span>
+      </div>
+
+      <div class="ticker-item">
+        <span class="ticker-sym">UPCOM</span>
+        <span class="ticker-val" id="top_upcom">—</span>
+        <span class="ticker-chg" id="top_upcom_chg">—</span>
+      </div>
+
+      <div class="ticker-item">
+        <span class="ticker-sym">VN30F1M</span>
+        <span class="ticker-val" id="top_vn30f">—</span>
+        <span class="ticker-chg" id="top_vn30f_chg">—</span>
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:12px; font-size:11px; color:var(--text-dim);">
+      <span style="color:var(--vn-green);">✔ Nguồn: Yahoo Finance & VNDirect (Đã xác minh)</span>
+      <span id="liveClock">—</span>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       APPLICATION HEADER
+       ======================================================== -->
+  <header>
+    <div class="brand-wrap">
+      <div class="brand-logo">AI</div>
+      <div>
+        <div class="brand-title">VN-INDEX <span>AI TRADING PLATFORM</span></div>
+        <div class="brand-subtitle">Hệ Thống Phân Tích & Hỗ Trợ Quyết Định Đầu Tư Chuyên Nghiệp (FireAnt & FiinTrade Grade)</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <span class="user-pill" id="authUserBadge" style="display:none;">👤 <span id="authUsernameLabel">admin1</span></span>
+      <button class="btn" onclick="openPortfolioModal()">➕ Thêm CP Danh Mục</button>
+      <button class="btn btn-success" onclick="exportExcelReport()">📥 Xuất Báo Cáo Excel</button>
+      <button class="btn btn-primary" onclick="refreshAllModules(true)">⚡ Làm Mới Dữ Liệu</button>
+      <button class="btn" id="logoutBtn" onclick="handleLogout()" title="Đăng xuất khỏi hệ thống" style="border-color:rgba(239,68,68,0.35); color:#fca5a5;">🚪 Đăng Xuất</button>
+    </div>
+  </header>
+
+  <!-- ========================================================
+       PRIMARY MODULE NAVIGATION (TABS)
+       ======================================================== -->
+  <nav class="module-nav">
+    <button class="module-tab-btn active" onclick="switchTab('tab-overview', this)">
+      <span>🌐 Tổng Quan Thị Trường & AI Outlook</span>
+    </button>
+    <button class="module-tab-btn" onclick="switchTab('tab-heatmap', this)">
+      <span>🗺️ Bản Đồ Nhiệt & Luân Chuyển Ngành</span>
+    </button>
+    <button class="module-tab-btn" onclick="switchTab('tab-screener', this)">
+      <span>🎯 Bộ Lọc Thông Minh (Screener)</span>
+    </button>
+    <button class="module-tab-btn" onclick="switchTab('tab-technical', this)">
+      <span>📈 Biểu Đồ Kỹ Thuật & Dự Báo AI</span>
+    </button>
+    <button class="module-tab-btn" onclick="switchTab('tab-portfolio', this)">
+      <span>💼 Danh Mục Của Tôi & AI Advisor</span>
+    </button>
+    <button class="module-tab-btn" onclick="switchTab('tab-copilot', this)">
+      <span>🤖 Chuyên Gia AI Copilot</span>
+    </button>
+
+    <button class="module-tab-btn" onclick="switchTab('tab-news', this)">
+      <span>🔔 Cảnh Báo & Tin Tức AI</span>
+    </button>
+    <button class="module-tab-btn" onclick="switchTab('tab-watchlist', this)">
+      <span>⭐ Watchlist (Theo Dõi)</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================
+       MAIN APP PAGES CONTAINER
+       ======================================================== -->
+  <main class="main-container">
+
+    <!-- ========================================================
+         PAGE 1: TỔNG QUAN THỊ TRƯỜNG & AI MARKET OUTLOOK
+         ======================================================== -->
+    <div id="tab-overview" class="module-page active-page">
+      <!-- AI Market Outlook Header Banner -->
+      <div class="main-card" style="background: linear-gradient(135deg, rgba(30, 58, 138, 0.4) 0%, rgba(15, 23, 42, 0.9) 100%); border-left: 4px solid var(--blue-accent);">
+        <div class="card-title-row">
+          <div class="card-title">
+            <span>✨ AI Market Outlook (Nhận Định Thị Trường Tự Động Định Lượng)</span>
+          </div>
+          <span class="badge-signal badge-buy-strong" id="ov_regime_badge">Đang phân tích...</span>
+        </div>
+        <p style="font-size: 13px; line-height: 1.6; color: #cbd5e1; margin-bottom: 12px;" id="ov_ai_summary">
+          Hệ thống đang tổng hợp dữ liệu giao dịch toàn thị trường...
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:16px; font-size:12px; color:var(--text-muted);">
+          <div>🎯 <strong>Vùng Hỗ Trợ:</strong> <span id="ov_support" style="color:var(--vn-green);">—</span></div>
+          <div>🛡️ <strong>Vùng Kháng Cự:</strong> <span id="ov_resistance" style="color:var(--vn-red);">—</span></div>
+          <div>🌊 <strong>Dòng Tiền:</strong> <span id="ov_flow_state" style="color:var(--blue-accent);">—</span></div>
+          <div>📌 <strong>Hành Động:</strong> <span id="ov_tactical" style="color:#fff;">—</span></div>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Grid -->
+      <div class="dashboard-grid">
+        <div class="col-4">
+          <div class="stat-tile">
+            <div class="stat-tile-label">ĐỘ RỘNG THỊ TRƯỜNG</div>
+            <div class="stat-tile-val" style="display:flex; gap:8px;">
+              <span class="up" id="stat_advances">0 Tăng</span>
+              <span style="color:var(--text-dim);">/</span>
+              <span class="down" id="stat_declines">0 Giảm</span>
+            </div>
+            <div class="stat-tile-sub" id="stat_breadth_detail">0 Trần • 0 Sàn • 0 Đứng giá</div>
+          </div>
+        </div>
+
+        <div class="col-4">
+          <div class="stat-tile">
+            <div class="stat-tile-label">THANH KHOẢN TOÀN THỊ TRƯỜNG</div>
+            <div class="stat-tile-val up" id="stat_turnover">— tỷ</div>
+            <div class="stat-tile-sub" id="stat_vol_vs_20d">So với TB20 phiên: —%</div>
+          </div>
+        </div>
+
+        <div class="col-4">
+          <div class="stat-tile">
+            <div class="stat-tile-label">MARKET HEALTH SCORE</div>
+            <div class="stat-tile-val" id="stat_health_score" style="color:var(--vn-yellow);">—/100</div>
+            <div class="stat-tile-sub" id="stat_health_label">Đang tính toán...</div>
+          </div>
+        </div>
+
+        <!-- Top 10 Gainers -->
+        <div class="col-4">
+          <div class="main-card">
+            <div class="card-title-row">
+              <div class="card-title"><span>🚀 Top 10 Cổ Phiếu Tăng Mạnh</span></div>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="text-align:left;">Mã CP</th>
+                    <th>Giá</th>
+                    <th>% Tăng</th>
+                    <th>Khối Lượng</th>
+                  </tr>
+                </thead>
+                <tbody id="topGainersBody">
+                  <tr><td colspan="4" style="text-align:center;">Đang tải...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top 10 Losers -->
+        <div class="col-4">
+          <div class="main-card">
+            <div class="card-title-row">
+              <div class="card-title"><span>🔻 Top 10 Cổ Phiếu Giảm Sâu</span></div>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="text-align:left;">Mã CP</th>
+                    <th>Giá</th>
+                    <th>% Giảm</th>
+                    <th>Khối Lượng</th>
+                  </tr>
+                </thead>
+                <tbody id="topLosersBody">
+                  <tr><td colspan="4" style="text-align:center;">Đang tải...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top 10 Volume Surge -->
+        <div class="col-4">
+          <div class="main-card">
+            <div class="card-title-row">
+              <div class="card-title"><span>🔥 Cổ Phiếu Đột Biến Thanh Khoản (Surge)</span></div>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="text-align:left;">Mã CP</th>
+                    <th>Giá</th>
+                    <th>Gấp x MA20</th>
+                    <th>Khối Lượng</th>
+                  </tr>
+                </thead>
+                <tbody id="topSurgesBody">
+                  <tr><td colspan="4" style="text-align:center;">Đang tải...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sector Leadership Table -->
+        <div class="col-12">
+          <div class="main-card">
+            <div class="card-title-row">
+              <div class="card-title"><span>🏆 Nhóm Ngành Dẫn Dắt Thị Trường (Sector Leadership)</span></div>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="text-align:left;">Nhóm Ngành</th>
+                    <th>Số Cổ Phiếu</th>
+                    <th>Biến Động Trung Bình (%)</th>
+                    <th>Giá Trị Giao Dịch (Tỷ VND)</th>
+                    <th>Trạng Thái Dòng Tiền</th>
+                  </tr>
+                </thead>
+                <tbody id="sectorLeadersBody">
+                  <tr><td colspan="5" style="text-align:center;">Đang phân tích nhóm ngành...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         PAGE 2: BẢN ĐỒ NHIỆT (HEATMAP) & LUÂN CHUYỂN NGÀNH
+         ======================================================== -->
+    <div id="tab-heatmap" class="module-page">
+      <div class="main-card">
+        <div class="card-title-row">
+          <div>
+            <div class="card-title"><span>🗺️ Bản Đồ Nhiệt Thị Trường (Stock Heatmap)</span></div>
+            <p style="font-size:11px; color:var(--text-muted); margin-top:3px;">
+              Màu xanh: Cổ phiếu tăng | Đỏ: Cổ phiếu giảm | Tím: Tăng trần | Xanh lơ: Giảm sàn. Kích thước tỷ lệ với Giá trị giao dịch.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <select id="hmExchangeSelect" class="form-control" onchange="renderHeatmap()">
+              <option value="ALL">Tất cả sàn (HOSE, HNX, UPCOM)</option>
+              <option value="HOSE">Sàn HOSE</option>
+              <option value="HNX">Sàn HNX</option>
+              <option value="UPCOM">Sàn UPCoM</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="heatmap-grid" id="heatmapContainer">
+          <div style="padding:40px; text-align:center; width:100%; color:var(--text-dim);">Đang dựng bản đồ nhiệt...</div>
+        </div>
+      </div>
+
+      <!-- Sector Rotation Quadrants -->
+      <div class="main-card">
+        <div class="card-title-row">
+          <div>
+            <div class="card-title"><span>🔄 Luân Chuyển Dòng Tiền Giữa Các Ngành (Sector Rotation Matrix)</span></div>
+            <p style="font-size:11px; color:var(--text-muted); margin-top:3px;">
+              Mô hình 4 góc phần tư xác định nhóm ngành Dẫn dắt, Cải thiện, Suy yếu và Tụt hậu.
+            </p>
+          </div>
+        </div>
+
+        <div class="rotation-matrix">
+          <div class="quadrant-box" style="border-top:3px solid var(--vn-green);">
+            <div class="quadrant-title" style="color:var(--vn-green);">🚀 1. NHÓM DẪN DẮT (LEADING)</div>
+            <p style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Động lượng mạnh & Xu hướng trung hạn tích cực. Ưu tiên giải ngân.</p>
+            <div id="quadrantLeading" style="display:flex; flex-wrap:wrap; gap:6px;">—</div>
+          </div>
+
+          <div class="quadrant-box" style="border-top:3px solid var(--blue-accent);">
+            <div class="quadrant-title" style="color:#60a5fa;">🌱 2. NHÓM CẢI THIỆN (IMPROVING)</div>
+            <p style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Dòng tiền bắt đầu quay trở lại tích lũy tạo đáy. Thăm dò từng phần.</p>
+            <div id="quadrantImproving" style="display:flex; flex-wrap:wrap; gap:6px;">—</div>
+          </div>
+
+          <div class="quadrant-box" style="border-top:3px solid var(--vn-yellow);">
+            <div class="quadrant-title" style="color:var(--vn-yellow);">⚠️ 3. NHÓM SUY YẾU (WEAKENING)</div>
+            <p style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Xu hướng vẫn giữ nhưng động lượng ngắn hạn suy giảm. Chốt lời dần.</p>
+            <div id="quadrantWeakening" style="display:flex; flex-wrap:wrap; gap:6px;">—</div>
+          </div>
+
+          <div class="quadrant-box" style="border-top:3px solid var(--vn-red);">
+            <div class="quadrant-title" style="color:var(--vn-red);">❄️ 4. NHÓM TỤT HẬU (LAGGING)</div>
+            <p style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Dòng tiền rút lui, xu hướng dưới trung bình. Hạn chế tham gia.</p>
+            <div id="quadrantLagging" style="display:flex; flex-wrap:wrap; gap:6px;">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         PAGE 4: BỘ LỌC CỔ PHIẾU THÔNG MINH (STOCK SCREENER)
+         ======================================================== -->
+    <div id="tab-screener" class="module-page">
+      <!-- Quick Counter Banner -->
+      <div class="dashboard-grid" style="margin-bottom: 14px;">
+        <div class="col-3">
+          <div class="stat-tile" style="border-top: 3px solid #10b981; background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, rgba(15, 23, 42, 0.6) 100%);">
+            <div class="stat-tile-label" style="display:flex; justify-content:space-between; align-items:center;">
+              <span>🚀 MUA MẠNH (STRONG BUY)</span>
+              <span class="badge-signal badge-buy-strong" style="font-size:10px;">Score ≥ 80</span>
+            </div>
+            <div class="stat-tile-val up" id="scCountStrongBuy">0</div>
+            <div class="stat-tile-sub">Hội tụ đủ Breakout, Vol lớn & Uptrend</div>
+          </div>
+        </div>
+        <div class="col-3">
+          <div class="stat-tile" style="border-top: 3px solid #06b6d4; background: linear-gradient(180deg, rgba(6, 182, 212, 0.08) 0%, rgba(15, 23, 42, 0.6) 100%);">
+            <div class="stat-tile-label" style="display:flex; justify-content:space-between; align-items:center;">
+              <span>📈 MUA TÍCH LŨY (BUY)</span>
+              <span class="badge-signal badge-accumulate" style="font-size:10px;">Score 65–79</span>
+            </div>
+            <div class="stat-tile-val" style="color:#06b6d4;" id="scCountBuy">0</div>
+            <div class="stat-tile-sub">Pullback test hỗ trợ EMA20/50 an toàn</div>
+          </div>
+        </div>
+        <div class="col-3">
+          <div class="stat-tile" style="border-top: 3px solid #f59e0b; background: linear-gradient(180deg, rgba(245, 158, 11, 0.08) 0%, rgba(15, 23, 42, 0.6) 100%);">
+            <div class="stat-tile-label" style="display:flex; justify-content:space-between; align-items:center;">
+              <span>⏳ THEO DÕI (WATCHLIST)</span>
+              <span class="badge-signal badge-watch" style="font-size:10px;">Score 50–64</span>
+            </div>
+            <div class="stat-tile-val" style="color:var(--vn-yellow);" id="scCountWatch">0</div>
+            <div class="stat-tile-sub">Đang tích lũy, chờ dòng tiền bùng nổ</div>
+          </div>
+        </div>
+        <div class="col-3">
+          <div class="stat-tile" style="border-top: 3px solid #ef4444; background: linear-gradient(180deg, rgba(239, 68, 68, 0.08) 0%, rgba(15, 23, 42, 0.6) 100%);">
+            <div class="stat-tile-label" style="display:flex; justify-content:space-between; align-items:center;">
+              <span>🔥 CẢNH BÁO TĂNG NÓNG</span>
+              <span class="badge-signal" style="background:rgba(239,68,68,0.2); color:#ef4444; border:1px solid #ef4444; font-size:10px;">RSI ≥ 75 / Quá mua</span>
+            </div>
+            <div class="stat-tile-val down" id="scCountOverheated">0</div>
+            <div class="stat-tile-sub">Rủi ro điều chỉnh ngắn hạn, né mua đuổi</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="main-card">
+        <!-- Sub-navigation Bar -->
+        <div class="card-title-row" style="border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 16px;">
+          <div>
+            <div class="card-title">
+              <span>🎯 Hệ Thống Quét Tín Hiệu & Sàng Lọc Thông Minh (Smart Institutional Screener)</span>
+            </div>
+            <p style="font-size:11px; color:var(--text-muted); margin-top:3px;">
+              Quét toàn bộ cổ phiếu trên HOSE, HNX và UPCOM. Tự động chấm điểm định lượng (0–100), phân loại 5 hạng mục và phát hiện mô hình Breakout, Pullback, Đảo chiều.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" id="btnSubScreenerLive" onclick="switchScreenerSubView('live', this)">
+              🎯 Bảng Quét Tín Hiệu (Live)
+            </button>
+            <button class="btn" id="btnSubScreenerPerf" onclick="switchScreenerSubView('perf', this)">
+              📊 Thống Kê Hiệu Suất T+5, T+10, T+20
+            </button>
+          </div>
+        </div>
+
+        <!-- VIEW 1: LIVE SCANNER -->
+        <div id="screenerViewLive">
+          <!-- MARKET REGIME BANNER -->
+          <div id="screenerMarketRegimeBanner" style="display:none; margin-bottom: 16px; padding: 14px 18px; border-radius: 8px; border: 1px solid var(--border-color); background: rgba(15, 23, 42, 0.75);"></div>
+
+          <!-- TOP SUPER STOCK RECOMMENDATIONS -->
+          <div style="margin-bottom: 16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span style="font-size:13px; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:0.5px;">
+                🌟 Top Cổ Phiếu Tín Hiệu Mạnh Nhất Hôm Nay (Top Ranked Recommendations)
+              </span>
+              <span style="font-size:11px; color:var(--text-dim);">Xếp hạng theo Điểm ĐL & Khối lượng đột biến</span>
+            </div>
+            <div id="screenerTopCardsGrid" class="dashboard-grid">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- MULTI-FACTOR FILTERS BAR -->
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px; background:rgba(15,23,42,0.6); padding:12px; border-radius:8px; border:1px solid var(--border-color);">
+            <input type="text" id="screenerSearch" class="form-control" style="width:160px;" placeholder="🔍 Tìm mã CP (BSI, SSI)..." oninput="applyScreenerFilters()" />
+            
+            <select id="screenerExchange" class="form-control" onchange="applyScreenerFilters()">
+              <option value="ALL">🏢 Tất cả Sàn (HOSE, HNX, UPCOM)</option>
+              <option value="HOSE">Sàn HOSE (TP.HCM)</option>
+              <option value="HNX">Sàn HNX (Hà Nội)</option>
+              <option value="UPCOM">Sàn UPCoM</option>
+            </select>
+
+            <select id="screenerSector" class="form-control" onchange="applyScreenerFilters()">
+              <option value="ALL">🏭 Tất cả ngành nghề</option>
+            </select>
+
+            <select id="screenerTier" class="form-control" onchange="applyScreenerFilters()">
+              <option value="ALL">🎯 Tất cả Phân loại AI</option>
+              <option value="STRONG_BUY">🚀 Chỉ xem: STRONG BUY (Mua Mạnh)</option>
+              <option value="BUY">📈 BUY (Mua Tích Lũy)</option>
+              <option value="WATCHLIST">⏳ WATCHLIST (Quan Sát)</option>
+              <option value="NEUTRAL">⚪ NEUTRAL (Trung Lập)</option>
+              <option value="AVOID">❌ AVOID (Né Tránh)</option>
+            </select>
+
+            <select id="screenerPattern" class="form-control" onchange="applyScreenerFilters()">
+              <option value="ALL">⚡ Tất cả Mô hình Kỹ thuật</option>
+              <option value="BREAKOUT">🚀 Vượt Đỉnh / Nền (Breakout)</option>
+              <option value="PULLBACK">🔄 Test Hỗ Trợ EMA (Pullback)</option>
+              <option value="REVERSAL">⚡ Đảo Chiều Đáy (Reversal)</option>
+              <option value="OVERHEATED_RISK">🔥 Cảnh Báo Tăng Nóng (Rủi ro)</option>
+            </select>
+
+            <select id="screenerStyle" class="form-control" onchange="applyScreenerFilters()">
+              <option value="ALL">⏱️ Phong cách: Tất cả</option>
+              <option value="NGAN_HAN">⚡ Lướt Sóng Ngắn Hạn (T+)</option>
+              <option value="TRUNG_HAN">🌊 Nắm Giữ Trung Hạn (Swing/Trend)</option>
+            </select>
+
+            <button class="btn btn-primary" onclick="loadStockRecommendations(true)">⚡ Quét Toàn Thị Trường</button>
+          </div>
+
+          <!-- TABLE -->
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left;">Mã CP</th>
+                  <th>Sàn</th>
+                  <th style="text-align:left;">Ngành Nghề</th>
+                  <th>Tín Hiệu AI</th>
+                  <th>Mô Hình</th>
+                  <th>Điểm ĐL</th>
+                  <th>Thị Giá</th>
+                  <th>+/- %</th>
+                  <th>Khung Tuần</th>
+                  <th>MFI(14)</th>
+                  <th>CMF(20)</th>
+                  <th>Vol/TB20</th>
+                  <th>Dòng Tiền CLV</th>
+                  <th>Vùng Mua Gom</th>
+                  <th>Cắt Lỗ (SL)</th>
+                  <th>Mục Tiêu (TP1)</th>
+                  <th>R:R</th>
+                  <th>Biểu Đồ</th>
+                </tr>
+              </thead>
+              <tbody id="screenerTableBody">
+                <tr><td colspan="17" style="text-align:center; padding:25px;">Đang quét cổ phiếu toàn thị trường HOSE, HNX, UPCOM...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- VIEW 2: HISTORICAL TRACK RECORD & T+5, T+10, T+20 PERFORMANCE STATS -->
+        <div id="screenerViewPerf" style="display:none;">
+          <div class="dashboard-grid" style="margin-bottom: 18px;">
+            <div class="col-3">
+              <div class="stat-tile">
+                <div class="stat-tile-label">TỔNG TÍN HIỆU ĐÃ KIỂM CHỨNG</div>
+                <div class="stat-tile-val" style="color:#fff;" id="perfTotalSignals">—</div>
+                <div class="stat-tile-sub">Lịch sử khớp lệnh thực tế</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="stat-tile">
+                <div class="stat-tile-label">HIỆU QUẢ T+5 (5 PHIÊN)</div>
+                <div class="stat-tile-val up" id="perfT5WinRate">—%</div>
+                <div class="stat-tile-sub" id="perfT5Avg">Lãi TB: —%</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="stat-tile">
+                <div class="stat-tile-label">HIỆU QUẢ T+10 (10 PHIÊN)</div>
+                <div class="stat-tile-val" style="color:var(--blue-accent);" id="perfT10WinRate">—%</div>
+                <div class="stat-tile-sub" id="perfT10Avg">Lãi TB: —%</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="stat-tile">
+                <div class="stat-tile-label">HIỆU QUẢ T+20 (20 PHIÊN)</div>
+                <div class="stat-tile-val" style="color:var(--vn-yellow);" id="perfT20WinRate">—%</div>
+                <div class="stat-tile-sub" id="perfT20Avg">Lãi TB: —%</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size:12px; color:var(--text-dim); margin-bottom:12px; background:rgba(30,41,59,0.5); padding:10px 14px; border-radius:6px; border:1px solid var(--border-color);">
+            ℹ️ <strong>Cam kết minh bạch:</strong> Thống kê hiệu suất được đối chiếu tự động với <em>giá đóng cửa thực tế</em> của sàn giao dịch sau đúng 5, 10, 20 phiên kể từ ngày phát tín hiệu. Tuyệt đối không tự gán tỷ lệ thắng và không dùng dữ liệu giả lập.
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left;">Mã CP</th>
+                  <th>Sàn</th>
+                  <th>Ngày Phát Tín Hiệu</th>
+                  <th>Phân Hạng AI</th>
+                  <th>Mô Hình</th>
+                  <th>Điểm ĐL</th>
+                  <th>Giá Mua Đề Xuất</th>
+                  <th>Cắt Lỗ</th>
+                  <th>Giá T+5 (+/- %)</th>
+                  <th>Giá T+10 (+/- %)</th>
+                  <th>Giá T+20 (+/- %)</th>
+                  <th>Trạng Thái</th>
+                </tr>
+              </thead>
+              <tbody id="screenerPerfTableBody">
+                <tr><td colspan="12" style="text-align:center; padding:25px;">Đang tải dữ liệu kiểm chứng hiệu suất thực tế...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-technical" class="module-page">
+      <div class="dashboard-grid">
+        <!-- Main Chart & Indicator Controls -->
+        <div class="col-8">
+          <div class="main-card">
+            <!-- Top Symbol Switcher & Search Bar -->
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--border-color);">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span style="font-size:12px; font-weight:700; color:var(--text-muted);">MÃ PHÂN TÍCH:</span>
+                <button class="btn btn-sm btn-primary" onclick="switchTechSymbol('VNINDEX', this)">VN-INDEX</button>
+                <button class="btn btn-sm" onclick="switchTechSymbol('VN30', this)">VN30</button>
+                <button class="btn btn-sm" onclick="switchTechSymbol('HNX', this)">HNX</button>
+                <button class="btn btn-sm" onclick="switchTechSymbol('UPCOM', this)">UPCoM</button>
+                <span style="color:var(--border-color);">|</span>
+                <button class="btn btn-sm" onclick="switchTechSymbol('HPG', this)">HPG</button>
+                <button class="btn btn-sm" onclick="switchTechSymbol('SSI', this)">SSI</button>
+                <button class="btn btn-sm" onclick="switchTechSymbol('FPT', this)">FPT</button>
+                <button class="btn btn-sm" onclick="switchTechSymbol('TCB', this)">TCB</button>
+                <button class="btn btn-sm" onclick="switchTechSymbol('VNM', this)">VNM</button>
+              </div>
+
+              <div style="display:flex; gap:6px; align-items:center;">
+                <input type="text" id="techSymbolInput" class="form-control" style="width:110px; font-size:12px; padding:4px 8px;" placeholder="Mã khác (DIG, VND)..." onkeydown="if(event.key==='Enter') searchTechSymbol()" />
+                <button class="btn btn-primary btn-sm" onclick="searchTechSymbol()">Xem</button>
+              </div>
+            </div>
+
+            <div class="card-title-row">
+              <div class="card-title">
+                <span id="techChartTitle">📈 Biểu Đồ Kỹ Thuật VN-Index (OHLCV & Trung Bình Động)</span>
+                <span style="font-size:11px; color:var(--text-dim);" id="techChartMeta"></span>
+              </div>
+              
+              <!-- Timeframe & Indicator Toggles -->
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <div style="display:flex; gap:3px;">
+                  <button class="btn btn-sm" onclick="switchChartPeriod('1M', this)">1T</button>
+                  <button class="btn btn-sm" onclick="switchChartPeriod('3M', this)">3T</button>
+                  <button class="btn btn-sm" onclick="switchChartPeriod('6M', this)">6T</button>
+                  <button class="btn btn-sm btn-primary" onclick="switchChartPeriod('1Y', this)">1N</button>
+                  <button class="btn btn-sm" onclick="switchChartPeriod('2Y', this)">2N</button>
+                </div>
+                <span style="color:var(--border-color); margin:0 4px;">|</span>
+                <div style="display:flex; gap:4px;">
+                  <button class="btn btn-sm" id="togEma20" onclick="toggleIndicatorOverlay('ema20')" style="background:rgba(234,179,8,0.2); border-color:#eab308; color:#fde047; font-size:11px;">✓ EMA20</button>
+                  <button class="btn btn-sm" id="togEma50" onclick="toggleIndicatorOverlay('ema50')" style="background:rgba(6,182,212,0.2); border-color:#06b6d4; color:#67e8f9; font-size:11px;">✓ EMA50</button>
+                  <button class="btn btn-sm" id="togEma200" onclick="toggleIndicatorOverlay('ema200')" style="font-size:11px;">EMA200</button>
+                  <button class="btn btn-sm" id="togBB" onclick="toggleIndicatorOverlay('bb')" style="background:rgba(59,130,246,0.2); border-color:#3b82f6; color:#93c5fd; font-size:11px;">✓ BB</button>
+                  <button class="btn btn-sm" id="togVol" onclick="toggleIndicatorOverlay('vol')" style="background:rgba(16,185,129,0.2); border-color:#10b981; color:#6ee7b7; font-size:11px;">✓ Vol</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="height:370px; position:relative;">
+              <canvas id="mainChartCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sức Khỏe & Trạng Thái Thị Trường -->
+        <div class="col-4">
+          <div class="main-card" style="height:100%;">
+            <div class="card-title-row">
+              <div class="card-title"><span>🛡️ Thước Đo Sức Khỏe & Rủi Ro</span></div>
+            </div>
+            <div style="text-align:center; padding:14px 0;">
+              <div style="font-size:38px; font-weight:800; font-family:var(--font-mono); color:var(--vn-green);" id="healthGaugeNum">—</div>
+              <div style="font-size:14px; font-weight:700; color:#fff; margin-top:4px;" id="healthGaugeLabel">Đang tính toán...</div>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:6px;" id="healthGaugeAction">—</div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;" id="healthComponentsBars">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Multi-Factor Indicators Dashboard (RSI Gauge, MACD, ADX, Bollinger) -->
+        <div class="col-12">
+          <div class="dashboard-grid">
+            <div class="col-3">
+              <div class="stat-tile" style="background:rgba(15,23,42,0.8); border:1px solid var(--border-color);">
+                <div class="stat-tile-label" style="display:flex; justify-content:space-between;">
+                  <span>⚡ RSI (14) MOMENTUM</span>
+                  <span id="techRsiTag" style="font-weight:700; color:var(--vn-green);">Lành mạnh</span>
+                </div>
+                <div class="stat-tile-val" id="techRsiVal" style="color:var(--vn-green); font-size:26px;">—</div>
+                <div style="width:100%; height:8px; background:rgba(255,255,255,0.1); border-radius:4px; margin:8px 0; overflow:hidden;">
+                  <div id="techRsiBar" style="width:50%; height:100%; background:linear-gradient(90deg, #3b82f6, #10b981); transition:width 0.4s;"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-dim);">
+                  <span>Quá bán &lt;30</span>
+                  <span>50</span>
+                  <span>Quá mua &gt;70</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-3">
+              <div class="stat-tile" style="background:rgba(15,23,42,0.8); border:1px solid var(--border-color);">
+                <div class="stat-tile-label" style="display:flex; justify-content:space-between;">
+                  <span>🌊 MACD & SIGNAL (12, 26, 9)</span>
+                  <span id="techMacdTag" style="font-weight:700;">Tích cực</span>
+                </div>
+                <div style="display:flex; align-items:baseline; gap:8px; margin-top:6px;">
+                  <span style="font-size:22px; font-weight:800; font-family:var(--font-mono); color:#fff;" id="techMacdVal">—</span>
+                  <span style="font-size:12px; color:var(--text-muted);" id="techSignalVal">Signal: —</span>
+                </div>
+                <div style="font-size:11px; margin-top:6px;" id="techHistStatus">Histogram: <strong class="up">+0.45</strong></div>
+                <div class="stat-tile-sub" id="techMacdCross">MACD cắt lên Signal (Bullish)</div>
+              </div>
+            </div>
+
+            <div class="col-3">
+              <div class="stat-tile" style="background:rgba(15,23,42,0.8); border:1px solid var(--border-color);">
+                <div class="stat-tile-label" style="display:flex; justify-content:space-between;">
+                  <span>🎯 ADX (14) TREND STRENGTH</span>
+                  <span id="techAdxTag" style="color:var(--blue-accent); font-weight:700;">Xu hướng mạnh</span>
+                </div>
+                <div class="stat-tile-val" id="techAdxVal" style="color:var(--blue-accent); font-size:26px;">—</div>
+                <div style="width:100%; height:8px; background:rgba(255,255,255,0.1); border-radius:4px; margin:8px 0; overflow:hidden;">
+                  <div id="techAdxBar" style="width:50%; height:100%; background:#06b6d4; transition:width 0.4s;"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-dim);" id="techDiLabels">
+                  <span>+DI: —</span>
+                  <span>-DI: —</span>
+                  <span>&gt;25: Có Trend</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-3">
+              <div class="stat-tile" style="background:rgba(15,23,42,0.8); border:1px solid var(--border-color);">
+                <div class="stat-tile-label" style="display:flex; justify-content:space-between;">
+                  <span>📦 BOLLINGER BANDS & %B</span>
+                  <span id="techBbTag" style="color:var(--vn-yellow); font-weight:700;">Biên hẹp</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:8px;">
+                  <span style="color:var(--text-muted);">Upper: <strong id="techBbUpper" style="color:#fff;">—</strong></span>
+                  <span style="color:var(--text-muted);">Lower: <strong id="techBbLower" style="color:#fff;">—</strong></span>
+                </div>
+                <div style="margin-top:8px; font-size:11px; color:var(--text-muted);">
+                  Vị trí %B: <strong id="techPctB" style="color:#38bdf8;">—%</strong> | Bandwidth: <strong id="techBbWidth">—%</strong>
+                </div>
+                <div class="stat-tile-sub" id="techBbDesc">Giá nằm trong biên an toàn</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upgraded Machine Learning Forecast Meta Prophet Card -->
+        <div class="col-12">
+          <div class="main-card" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.09) 0%, rgba(59, 130, 246, 0.09) 100%); border: 1px solid rgba(16, 185, 129, 0.25);">
+            <div class="card-title-row">
+              <div class="card-title">
+                <span>🤖 Dự Báo Xu Hướng VN-Index Mô Hình AI Meta Prophet (Additive Seasonality & Trend Model)</span>
+              </div>
+              <span class="badge-signal badge-buy-strong" id="fcModelStatus">Meta Prophet AI Active</span>
+            </div>
+            
+            <p style="font-size: 13px; line-height: 1.6; color: #cbd5e1; margin-bottom: 16px;" id="forecastText">
+              Đang tính toán dự báo phiên tiếp theo bằng mô hình Meta Prophet...
+            </p>
+
+            <div class="dashboard-grid">
+              <div class="col-3">
+                <div class="stat-tile" style="background:rgba(15,23,42,0.7);">
+                  <div class="stat-tile-label">GIÁ DỰ BÁO T+1</div>
+                  <div class="stat-tile-val up" id="fc_price">—</div>
+                  <div class="stat-tile-sub" id="fc_expected_return">Biến động kỳ vọng: +0.0%</div>
+                </div>
+              </div>
+              <div class="col-3">
+                <div class="stat-tile" style="background:rgba(15,23,42,0.7);">
+                  <div class="stat-tile-label">BIÊN ĐỘ TIN CẬY 95%</div>
+                  <div class="stat-tile-val" style="color:var(--blue-accent); font-size:17px;" id="fc_range">—</div>
+                  <div class="stat-tile-sub">Khoảng dao động Bayesian</div>
+                </div>
+              </div>
+              <div class="col-3">
+                <div class="stat-tile" style="background:rgba(15,23,42,0.7);">
+                  <div class="stat-tile-label">HƯỚNG ĐI CHỦ ĐẠO</div>
+                  <div class="stat-tile-val" style="font-size:17px;" id="fc_direction">—</div>
+                  <div class="stat-tile-sub" id="fc_strategy_rec">Chiến lược đề xuất</div>
+                </div>
+              </div>
+              <div class="col-3">
+                <div class="stat-tile" style="background:rgba(15,23,42,0.7);">
+                  <div class="stat-tile-label">ĐỘ TIN CẬY MÔ HÌNH</div>
+                  <div class="stat-tile-val" style="color:var(--vn-yellow);" id="fc_confidence">—%</div>
+                  <div class="stat-tile-sub">Kiểm định Walk-Forward thực tế</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Probability Distribution Bar -->
+            <div style="margin-top:16px; background:rgba(15,23,42,0.6); padding:12px; border-radius:8px; border:1px solid var(--border-color);">
+              <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#fff; margin-bottom:6px;">
+                <span>PHÂN PHỐI XÁC SUẤT XU HƯỚNG T+1:</span>
+                <span id="fcProbText">Tăng: 42% | Đi ngang: 38% | Giảm: 20%</span>
+              </div>
+              <div style="display:flex; height:12px; border-radius:6px; overflow:hidden; background:rgba(255,255,255,0.1);">
+                <div id="fcProbUp" style="width:42%; background:#10b981;" title="Xác suất Tăng giá"></div>
+                <div id="fcProbSide" style="width:38%; background:#f59e0b;" title="Xác suất Đi ngang"></div>
+                <div id="fcProbDown" style="width:20%; background:#ef4444;" title="Xác suất Giảm giá"></div>
+              </div>
+            </div>
+
+            <!-- Historical Forecast Accuracy Synthesis (User Requested) -->
+            <div style="margin-top:20px; padding-top:16px; border-top:1px dashed rgba(255,255,255,0.15);">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                <div style="font-size:13.5px; font-weight:800; color:#fff; display:flex; align-items:center; gap:6px;">
+                  <span>📊 THỐNG KÊ TỔNG HỢP HIỆU SUẤT LỊCH SỬ DỰ BÁO (WALK-FORWARD EMPIRICAL ACCURACY)</span>
+                </div>
+                <span class="badge" style="background:rgba(59,130,246,0.15); color:#60a5fa; border:1px solid rgba(59,130,246,0.3); font-size:11px;">
+                  Kiểm chứng chuỗi thời gian thực tế
+                </span>
+              </div>
+
+              <!-- Accuracy KPI grid -->
+              <div class="dashboard-grid" style="margin-bottom:14px;">
+                <div class="col-3">
+                  <div class="stat-tile" style="background:rgba(15,23,42,0.85); border:1px solid rgba(16,185,129,0.3);">
+                    <div class="stat-tile-label">🎯 TỈ LỆ ĐÚNG HƯỚNG (HIT RATE)</div>
+                    <div class="stat-tile-val up" id="fc_hist_hitrate">—%</div>
+                    <div class="stat-tile-sub">Dự báo chuẩn xu hướng T+1</div>
+                  </div>
+                </div>
+                <div class="col-3">
+                  <div class="stat-tile" style="background:rgba(15,23,42,0.85); border:1px solid rgba(59,130,246,0.3);">
+                    <div class="stat-tile-label">📈 ĐÚNG KHI THỊ TRƯỜNG TĂNG</div>
+                    <div class="stat-tile-val" style="color:var(--vn-green);" id="fc_hist_up_acc">—%</div>
+                    <div class="stat-tile-sub">Bắt kịp các phiên tăng điểm</div>
+                  </div>
+                </div>
+                <div class="col-3">
+                  <div class="stat-tile" style="background:rgba(15,23,42,0.85); border:1px solid rgba(239,68,68,0.3);">
+                    <div class="stat-tile-label">📉 ĐÚNG KHI THỊ TRƯỜNG GIẢM</div>
+                    <div class="stat-tile-val" style="color:var(--vn-red);" id="fc_hist_down_acc">—%</div>
+                    <div class="stat-tile-sub">Cảnh báo nhịp điều chỉnh</div>
+                  </div>
+                </div>
+                <div class="col-3">
+                  <div class="stat-tile" style="background:rgba(15,23,42,0.85); border:1px solid rgba(245,158,11,0.3);">
+                    <div class="stat-tile-label">📏 SAI SỐ TRUNG BÌNH (MAE)</div>
+                    <div class="stat-tile-val" style="color:var(--vn-yellow);" id="fc_hist_mae">— điểm</div>
+                    <div class="stat-tile-sub" id="fc_hist_mape">Độ lệch MAPE: —%</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Historical Evaluation Table -->
+              <div class="table-container" style="max-height:260px; overflow-y:auto; border-radius:8px; border:1px solid var(--border-subtle);">
+                <table class="data-table" style="font-size:12px;">
+                  <thead>
+                    <tr>
+                      <th style="text-align:left;">Ngày</th>
+                      <th>Giá Đóng Cửa TT</th>
+                      <th>Biến Động TT</th>
+                      <th>Giá Dự Báo AI</th>
+                      <th>Hướng Dự Báo</th>
+                      <th>Sai Số Điểm</th>
+                      <th>Kết Quả Kiểm Định</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fcHistoryTableBody">
+                    <tr><td colspan="7" style="text-align:center; padding:15px; color:var(--text-muted);">Đang nạp dữ liệu kiểm định lịch sử...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-portfolio" class="module-page">
+      <div class="dashboard-grid">
+        <!-- Summary Cards -->
+        <div class="col-3">
+          <div class="stat-tile">
+            <div class="stat-tile-label">TỔNG VỐN ĐẦU TƯ</div>
+            <div class="stat-tile-val" id="port_total_cost">— đ</div>
+          </div>
+        </div>
+        <div class="col-3">
+          <div class="stat-tile">
+            <div class="stat-tile-label">GIÁ TRỊ THỊ TRƯỜNG HIỆN TẠI</div>
+            <div class="stat-tile-val" id="port_market_val">— đ</div>
+          </div>
+        </div>
+        <div class="col-3">
+          <div class="stat-tile">
+            <div class="stat-tile-label">LÃI / LỖ THỰC TẾ (NET PNL)</div>
+            <div class="stat-tile-val" id="port_net_pnl">— đ</div>
+            <div class="stat-tile-sub" id="port_net_pnl_pct">—%</div>
+          </div>
+        </div>
+        <div class="col-3">
+          <div class="stat-tile">
+            <div class="stat-tile-label">ĐIỂM ĐA DẠNG HÓA AI</div>
+            <div class="stat-tile-val" style="color:var(--blue-accent);" id="port_div_score">—/100</div>
+            <div class="stat-tile-sub" id="port_risk_level">Đang đánh giá...</div>
+          </div>
+        </div>
+
+        <!-- AI Portfolio Advisor Card -->
+        <div class="col-12">
+          <div class="main-card" style="border-left:4px solid var(--vn-green); background:rgba(34, 197, 94, 0.04);">
+            <div class="card-title-row">
+              <div class="card-title"><span>🤖 AI Portfolio Advisor (Đánh Giá Rủi Ro & Đề Xuất Cơ Cấu)</span></div>
+            </div>
+            <div id="portfolioAdvisorAdvice" style="font-size:13px; line-height:1.6; color:#cbd5e1;">
+              Đang phân tích cấu trúc danh mục...
+            </div>
+          </div>
+        </div>
+
+        <!-- Holdings Table -->
+        <div class="col-8">
+          <div class="main-card">
+            <div class="card-title-row">
+              <div class="card-title"><span>📂 Các Vị Thế Đang Nắm Giữ (Active Holdings)</span></div>
+              <button class="btn btn-primary" onclick="openPortfolioModal()">➕ Thêm Cổ Phiếu</button>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="text-align:left;">Mã CP</th>
+                    <th style="text-align:left;">Ngành</th>
+                    <th>Số Lượng</th>
+                    <th>Giá Vốn</th>
+                    <th>Giá Thị Trường</th>
+                    <th>Giá Trị TT</th>
+                    <th>Lãi / Lỗ</th>
+                    <th>Tỷ Trọng</th>
+                    <th>Tín Hiệu</th>
+                    <th>Thao Tác</th>
+                  </tr>
+                </thead>
+                <tbody id="portfolioTableBody">
+                  <tr><td colspan="10" style="text-align:center;">Đang tải danh mục...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sector Allocation Chart -->
+        <div class="col-4">
+          <div class="main-card">
+            <div class="card-title-row">
+              <div class="card-title"><span>📊 Phân Bổ Tỷ Trọng Ngành</span></div>
+            </div>
+            <div style="height:260px; position:relative;">
+              <canvas id="portfolioChartCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         PAGE 7: CHUYÊN GIA AI COPILOT (TƯƠNG TÁC THỜI GIAN THỰC)
+         ======================================================== -->
+    <div id="tab-copilot" class="module-page">
+      <div class="main-card">
+        <div class="card-title-row">
+          <div>
+            <div class="card-title"><span>🤖 Trợ Lý Chuyên Gia Chứng Khoán AI Copilot</span></div>
+            <p style="font-size:11px; color:var(--text-muted); margin-top:3px;">
+              Hỏi đáp chuyên sâu về từng mã cổ phiếu, phân tích kỹ thuật, phân tích cơ bản, dòng tiền và kế hoạch giao dịch.
+            </p>
+          </div>
+        </div>
+
+        <!-- Prominent Always-Visible Gemini API Key Configuration Box -->
+        <div class="copilot-api-config-bar" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.85) 100%); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 10px; padding: 14px 18px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:18px;">🔑</span>
+              <div>
+                <span style="font-size:13.5px; font-weight:800; color:#fff;">Cấu Hình Google Gemini API Key (Dành Cho Chuyên Gia AI)</span>
+                <span class="badge" style="background:rgba(16,185,129,0.15); color:#10b981; font-size:10px; margin-left:6px;">Miễn phí 100%</span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="copilotApiStatusDot" style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#94a3b8;"></span>
+              <span id="copilotApiStatusText" style="font-size:12px; font-weight:600; color:var(--text-muted);">
+                Chế độ: Quant Engine Nội Bộ (Chưa nhập API Key)
+              </span>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            <div style="position:relative; flex:1; min-width:280px;">
+              <input type="password" id="userLlmApiKey" class="form-control" style="width:100%; font-size:12.5px; padding:8px 36px 8px 12px; background:#070d18; border-color:rgba(59,130,246,0.4);" placeholder="Dán mã API Key Google Gemini vào đây (bắt đầu bằng AIzaSy...)..." />
+              <span onclick="toggleApiKeyVisibility()" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); cursor:pointer; font-size:14px; color:var(--text-dim);" title="Hiện/Ẩn Key">👁️</span>
+            </div>
+            <button class="btn btn-primary" onclick="saveUserApiKey()" style="font-size:12px; padding:7px 16px;">💾 Lưu API Key</button>
+            <button class="btn" onclick="clearUserApiKey()" style="font-size:12px; padding:7px 14px; background:rgba(239,68,68,0.15); color:var(--vn-red); border-color:rgba(239,68,68,0.3);">🗑️ Xóa</button>
+          </div>
+
+          <div style="font-size:11.5px; color:#94a3b8; margin-top:8px; line-height:1.5;">
+            💡 <em>Lấy Gemini API Key hoàn toàn miễn phí tại <a href="https://aistudio.google.com" target="_blank" style="color:var(--blue-accent); text-decoration:underline; font-weight:600;">Google AI Studio (aistudio.google.com)</a>. Khi nhập key, Chuyên Gia AI sẽ kết nối trực tiếp mô hình Google Gemini để trả lời phân tích chuyên sâu cho bạn!</em>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+          <button class="btn" onclick="askCopilotSample('Phân tích chuyên sâu cổ phiếu HPG có nên mua không?')">💡 Phân tích HPG</button>
+          <button class="btn" onclick="askCopilotSample('Đánh giá triển vọng cổ phiếu FPT và vùng chốt lời')">💡 Đánh giá FPT</button>
+          <button class="btn" onclick="askCopilotSample('Xem dòng tiền và kế hoạch mua SSI')">💡 Dòng tiền SSI</button>
+          <button class="btn" onclick="askCopilotSample('Tổng quan xu hướng thị trường VN-Index và nhóm dẫn dắt')">💡 Xu hướng thị trường</button>
+        </div>
+
+        <div class="chat-container">
+          <div class="chat-messages" id="copilotChatBox">
+            <div class="chat-msg chat-msg-ai">
+              Chào bạn! Tôi là <strong>AI Copilot Chuyên Gia Chứng Khoán</strong>. Tôi có thể phân tích kỹ thuật (RSI, MACD, Bollinger, Fibo), sức khỏe cơ bản (P/E, ROE, F-Score), dòng tiền chủ động và lập kế hoạch giao dịch chi tiết cho từng cổ phiếu.<br><br>
+              👉 Bạn đang quan tâm đến mã cổ phiếu nào hôm nay?
+            </div>
+          </div>
+
+          <div class="chat-input-row">
+            <input type="text" id="copilotInput" class="chat-input" placeholder="Nhập câu hỏi (ví dụ: 'Phân tích HPG', 'Có nên mua TCB không?')..." onkeydown="if(event.key==='Enter') sendCopilotQuery()" />
+            <button class="btn btn-primary" onclick="sendCopilotQuery()">Gửi AI</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-news" class="module-page">
+      <div class="dashboard-grid">
+        <!-- Top Full-Width NLP Market Sentiment Summary Card -->
+        <div class="col-12" style="margin-bottom:6px;">
+          <div class="main-card" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.9) 100%); border: 1px solid rgba(59, 130, 246, 0.35);">
+            <div class="card-title-row" style="margin-bottom:12px;">
+              <div class="card-title">
+                <span>🧠 Tổng Hợp NLP Tâm Lý Tin Tức Thị Trường Trong Ngày</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span id="newsOverallBadge" class="badge-signal badge-buy-strong" style="font-size:12px; padding:4px 14px;">Đang phân tích NLP...</span>
+                <button class="btn" onclick="loadAiNews(true)">🔄 Cập nhật tin</button>
+              </div>
+            </div>
+
+            <div class="dashboard-grid" style="margin-bottom:14px;">
+              <div class="col-3">
+                <div class="stat-tile" style="background:rgba(10,15,29,0.7);">
+                  <div class="stat-tile-label">TỔNG SỐ TIN TRONG NGÀY</div>
+                  <div class="stat-tile-val" id="nlp_total_news" style="color:#fff;">—</div>
+                  <div class="stat-tile-sub">Nguồn: CafeF & Báo Tài Chính</div>
+                </div>
+              </div>
+              <div class="col-3">
+                <div class="stat-tile" style="background:rgba(10,15,29,0.7); border:1px solid rgba(16,185,129,0.25);">
+                  <div class="stat-tile-label">🟢 TIN TỐT (TÍCH CỰC)</div>
+                  <div class="stat-tile-val up" id="nlp_pos_news">—</div>
+                  <div class="stat-tile-sub" id="nlp_pos_pct">Tỉ lệ: —%</div>
+                </div>
+              </div>
+              <div class="col-3">
+                <div class="stat-tile" style="background:rgba(10,15,29,0.7); border:1px solid rgba(239,68,68,0.25);">
+                  <div class="stat-tile-label">🔴 TIN XẤU (TIÊU CỰC)</div>
+                  <div class="stat-tile-val down" id="nlp_neg_news">—</div>
+                  <div class="stat-tile-sub" id="nlp_neg_pct">Tỉ lệ: —%</div>
+                </div>
+              </div>
+              <div class="col-3">
+                <div class="stat-tile" style="background:rgba(10,15,29,0.7); border:1px solid rgba(245,158,11,0.25);">
+                  <div class="stat-tile-label">🎯 ĐIỂM TÂM LÝ NLP</div>
+                  <div class="stat-tile-val" id="nlp_sentiment_score" style="color:var(--vn-yellow);">—/100</div>
+                  <div class="stat-tile-sub" id="nlp_neu_pct">Tin trung tính: —%</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sentiment Distribution Bar -->
+            <div style="background:rgba(10,15,29,0.6); padding:10px 14px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#fff; margin-bottom:6px;">
+                <span>PHÂN BỔ TÂM LÝ TIN TỨC:</span>
+                <span id="nlpDistText">Tốt: 0% | Trung tính: 0% | Xấu: 0%</span>
+              </div>
+              <div style="display:flex; height:10px; border-radius:5px; overflow:hidden; background:rgba(255,255,255,0.1);">
+                <div id="nlpBarPos" style="width:33%; background:#10b981;" title="Tin Tốt"></div>
+                <div id="nlpBarNeu" style="width:34%; background:#94a3b8;" title="Tin Trung Tính"></div>
+                <div id="nlpBarNeg" style="width:33%; background:#ef4444;" title="Tin Xấu"></div>
+              </div>
+            </div>
+
+            <!-- NLP Executive Summary Text -->
+            <div style="background:rgba(10,15,29,0.7); border-left:3px solid var(--blue-accent); padding:12px 16px; border-radius:0 8px 8px 0; margin-bottom:10px;">
+              <div style="font-size:11.5px; font-weight:700; color:var(--blue-accent); text-transform:uppercase; margin-bottom:4px;">
+                📌 BẢN TỔNG HỢP TÂM LÝ NLP TRONG NGÀY (MARKET SENTIMENT OUTLOOK):
+              </div>
+              <p id="nlpExecutiveSummary" style="font-size:13px; line-height:1.6; color:#e2e8f0; margin:0;">
+                Đang tổng hợp thông tin tin tức trong ngày...
+              </p>
+            </div>
+
+            <!-- Hot Tickers Mentioned -->
+            <div id="nlpHotTickersRow" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--text-muted);">
+              <span>🔥 <strong>Mã tâm điểm trong ngày:</strong></span>
+              <div id="nlpHotTickersList" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Left Column: Alerts Setup (col-4) -->
+        <div class="col-4">
+          <div class="main-card">
+            <div class="card-title-row">
+              <div class="card-title"><span>🔔 Thiết Lập Cảnh Báo Tự Động</span></div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+              <input type="text" id="alertSym" class="form-control" placeholder="Mã cổ phiếu (ví dụ: HPG, SSI, FPT)..." />
+              <div style="display:flex; gap:8px;">
+                <select id="alertType" class="form-control" style="flex:1;">
+                  <option value="PRICE">Giá Chạm Mục Tiêu</option>
+                  <option value="RSI_OVERBOUGHT">RSI Quá Mua (> 70)</option>
+                  <option value="RSI_OVERSOLD">RSI Quá Bán (< 30)</option>
+                  <option value="VOL_SURGE">Khối Lượng Bùng Nổ (> 1.5x MA20)</option>
+                </select>
+                <input type="number" step="0.1" id="alertVal" class="form-control" style="width:110px;" placeholder="Mức giá / Chỉ số..." />
+              </div>
+              <input type="text" id="alertNote" class="form-control" placeholder="Ghi chú cảnh báo (tùy chọn)..." />
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-primary" style="flex:1;" onclick="createNewAlert()">➕ Kích Hoạt Cảnh Báo</button>
+                <button class="btn" style="border-color:var(--vn-yellow); color:var(--vn-yellow);" onclick="checkActiveAlerts()">⚡ Quét Ngay</button>
+              </div>
+            </div>
+
+            <div class="card-title" style="margin-bottom:8px; font-size:12px;">Danh Sách Cảnh Báo Đang Hoạt Động</div>
+            <div id="alertsListContainer" style="display:flex; flex-direction:column; gap:6px;">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Redesigned News Center (col-8) -->
+        <div class="col-8">
+          <div class="main-card">
+            <div class="card-title-row" style="flex-wrap:wrap; gap:10px;">
+              <div class="card-title"><span>📰 Trung Tâm Tin Tức Chứng Khoán Phân Tích Bằng AI</span></div>
+              <!-- Filter Tabs -->
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-sm btn-primary" id="btnFilterNewsAll" onclick="filterNewsBySentiment('ALL', this)">Tất Cả</button>
+                <button class="btn btn-sm" id="btnFilterNewsPos" onclick="filterNewsBySentiment('POS', this)" style="border-color:rgba(16,185,129,0.4); color:#10b981;">🟢 Tin Tốt</button>
+                <button class="btn btn-sm" id="btnFilterNewsNeg" onclick="filterNewsBySentiment('NEG', this)" style="border-color:rgba(239,68,68,0.4); color:#ef4444;">🔴 Tin Xấu</button>
+                <button class="btn btn-sm" id="btnFilterNewsNeu" onclick="filterNewsBySentiment('NEU', this)" style="border-color:rgba(148,163,184,0.4); color:#cbd5e1;">⚪ Trung Tính</button>
+              </div>
+            </div>
+            
+            <div id="aiNewsContainer" style="display:flex; flex-direction:column; gap:12px; margin-top:8px;">
+              <div style="padding:25px; text-align:center; color:var(--text-muted);">Đang tải và phân tích dữ liệu tin tức NLP...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         PAGE 10: WATCHLIST (DANH SÁCH THEO DÕI)
+         ======================================================== -->
+    <div id="tab-watchlist" class="module-page">
+      <div class="main-card">
+        <div class="card-title-row">
+          <div>
+            <div class="card-title"><span>⭐ Danh Sách Cổ Phiếu Theo Dõi Đặc Biệt (My Watchlist)</span></div>
+            <p style="font-size:11px; color:var(--text-muted); margin-top:3px;">
+              Theo dõi biến động, tín hiệu AI và chỉ báo của những mã bạn quan tâm nhất.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="watchlistAddInput" class="form-control" style="width:140px;" placeholder="Mã CP (ví dụ: VHM)..." />
+            <button class="btn btn-primary" onclick="addTickerToWatchlist()">➕ Thêm Vào Watchlist</button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="text-align:left;">Mã CP</th>
+                <th style="text-align:left;">Ngành</th>
+                <th>Sàn</th>
+                <th>Giá Khớp</th>
+                <th>+/- %</th>
+                <th>Tín Hiệu AI</th>
+                <th>Điểm ĐL</th>
+                <th>RSI(14)</th>
+                <th>P/E</th>
+                <th>ROE</th>
+                <th>Dòng Tiền</th>
+                <th>Vùng Mua Gom</th>
+                <th>Mục Tiêu</th>
+                <th>Thao Tác</th>
+              </tr>
+            </thead>
+            <tbody id="watchlistTableBody">
+              <tr><td colspan="14" style="text-align:center;">Đang nạp Watchlist...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEGAL & INVESTMENT RISK DISCLAIMER -->
+    <footer style="margin-top: 40px; padding: 18px 22px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; font-size: 11.5px; color: #94a3b8; line-height: 1.6;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; color:#f59e0b; font-weight:700;">
+        ⚠️ TUYÊN BỐ MIỄN TRỪ TRÁCH NHIỆM & CẢNH BÁO RỦI RO ĐẦU TƯ (INVESTMENT DISCLAIMER)
+      </div>
+      <div>
+        Nền tảng này là công cụ hỗ trợ nghiên cứu định lượng độc lập và phân tích kỹ thuật bằng thuật toán học máy. 
+        Mọi tín hiệu (BUY / STRONG_BUY), điểm số định lượng, kịch bản dự báo VN-Index và phân tích danh mục trên hệ thống 
+        <strong>không cấu thành lời khuyên đầu tư tài chính, khuyến nghị mua bán chứng khoán hay dịch vụ tư vấn đầu tư</strong> theo quy định của pháp luật Việt Nam.
+        Thị trường chứng khoán luôn tiềm ẩn rủi ro biến động giá và thua lỗ vốn. Nhà đầu tư hoàn toàn chịu trách nhiệm độc lập đối với mọi quyết định giao dịch và kết quả tài chính của bản thân.
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- ========================================================
+       MODAL 1: STOCK DETAIL & INTERACTIVE TRADING CHART (SSI iBoard Style)
+       ======================================================== -->
+  <div class="modal-backdrop" id="stockDetailModal" onclick="closeModalOnBackdrop(event, 'stockDetailModal')">
+    <div class="modal-content" style="max-width: 1220px; width: 96vw; max-height: 94vh;">
+      
+      <!-- 1. Top Header: Ticker, Full Name & Quick Actions (SSI iBoard Style) -->
+      <div class="modal-header" style="background:#090d16; border-bottom:1px solid #1e293b; padding:12px 20px;">
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; flex:1;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <h2 id="modalStockSym" style="font-size:22px; font-weight:800; color:#fff; font-family:var(--font-mono); margin:0;">—</h2>
+            <span id="modalStockExchangeBadge" style="font-size:11px; padding:2px 7px; border-radius:4px; background:#1e293b; color:#94a3b8; font-weight:700;">HOSE</span>
+            <span id="modalStockCompany" style="font-size:13px; color:#cbd5e1; font-weight:500;">—</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span id="modalStockSector" style="font-size:11px; color:var(--text-dim); background:rgba(255,255,255,0.04); padding:2px 8px; border-radius:4px;">—</span>
+            <span class="badge-signal" id="modalStockSignal" style="font-size:11px;">—</span>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="btn" style="font-size:11px; padding:6px 12px;" onclick="addCurrentModalToWatchlist()">⭐ Thêm Watchlist</button>
+          <button class="btn" style="font-size:11px; padding:6px 12px;" onclick="addCurrentModalToPortfolio()">💼 Thêm Danh Mục</button>
+          <button class="btn" onclick="closeModal('stockDetailModal')" style="font-size:14px; padding:4px 10px;" title="Đóng cửa sổ">✕</button>
+        </div>
+      </div>
+
+      <!-- 2. Session Summary Bar (Trần / Sàn / Tham chiếu / Khớp / Thấp / Cao / KL) -->
+      <div style="background:#0c1220; padding:10px 20px; border-bottom:1px solid #1e293b; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <div style="display:flex; align-items:baseline; gap:10px;">
+          <span style="font-size:28px; font-weight:800; font-family:var(--font-mono);" id="modalStockPrice">— đ</span>
+          <span style="font-size:16px; font-weight:700;" id="modalStockChange">—%</span>
+          <span style="font-size:11px; color:var(--text-muted); margin-left:4px;" id="modalStockSource">Yahoo Finance • Đã xác thực</span>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:16px; font-size:12px; flex-wrap:wrap;">
+          <div><span style="color:var(--text-dim);">Trần:</span> <strong style="color:#d946ef; font-family:var(--font-mono);" id="modalStockCeil">—</strong></div>
+          <div><span style="color:var(--text-dim);">Sàn:</span> <strong style="color:#06b6d4; font-family:var(--font-mono);" id="modalStockFloor">—</strong></div>
+          <div><span style="color:var(--text-dim);">Tham chiếu:</span> <strong style="color:#eab308; font-family:var(--font-mono);" id="modalStockRef">—</strong></div>
+          <div style="border-left:1px solid #1e293b; height:18px;"></div>
+          <div><span style="color:var(--text-dim);">Mở cửa:</span> <strong id="modalStockOpen" style="color:#fff; font-family:var(--font-mono);">—</strong></div>
+          <div><span style="color:var(--text-dim);">Thấp / Cao:</span> <strong id="modalStockLowHigh" style="color:#fff; font-family:var(--font-mono);">—</strong></div>
+          <div><span style="color:var(--text-dim);">Tổng KL:</span> <strong id="modalStockVol" style="color:#fff; font-family:var(--font-mono);">—</strong></div>
+          <div><span style="color:var(--text-dim);">GTGD:</span> <strong id="modalStockTurnover" style="color:#fff; font-family:var(--font-mono);">—</strong></div>
+        </div>
+      </div>
+
+      <!-- 3. Navigation Sub-Tabs -->
+      <div style="display:flex; gap:6px; padding:8px 20px; background:#0b101c; border-bottom:1px solid #1e293b; overflow-x:auto;">
+        <button class="btn btn-primary" id="mTabBtnChart" onclick="switchModalTab('mTabChart', this)">📈 Biểu Đồ & Khớp Lệnh (Giao Dịch)</button>
+        <button class="btn" id="mTabBtnTech" onclick="switchModalTab('mTabTech', this)">📊 Phân Tích Kỹ Thuật & Dòng Tiền</button>
+        <button class="btn" id="mTabBtnFund" onclick="switchModalTab('mTabFund', this)">🏢 Cơ Bản & Định Giá BCTC</button>
+        <button class="btn" id="mTabBtnPlan" onclick="switchModalTab('mTabPlan', this)">🎯 Kế Hoạch Vào Lệnh & Đối Thủ</button>
+      </div>
+
+      <div class="modal-body" style="padding:16px 20px;">
+        
+        <!-- Tab 0: Interactive Trading Chart & Order Panel (Default Active) -->
+        <div id="mTabChart" class="modal-tab-content" style="display:block;">
+          <div style="display:flex; gap:16px; flex-wrap:wrap;">
+            
+            <!-- Left: Chart.js Financial Chart Canvas (~70% width) -->
+            <div style="flex: 1 1 700px; background:#070b13; border:1px solid #1e293b; border-radius:8px; padding:12px; display:flex; flex-direction:column;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-weight:700; color:#fff; font-size:13px;" id="modalChartTitle">Biểu Đồ Kỹ Thuật Cổ Phiếu</span>
+                  <span style="font-size:11px; color:#64748b;">(Đường Giá • MA20 • MA50 • Khối Lượng Phân Bổ)</span>
+                </div>
+                <!-- Timeframe Selectors -->
+                <div style="display:flex; gap:4px;" id="modalChartTimeframeBtns">
+                  <button class="btn" style="padding:3px 8px; font-size:11px;" onclick="changeModalChartPeriod('1M', this)">1T</button>
+                  <button class="btn" style="padding:3px 8px; font-size:11px;" onclick="changeModalChartPeriod('3M', this)">3T</button>
+                  <button class="btn btn-primary" style="padding:3px 8px; font-size:11px;" onclick="changeModalChartPeriod('6M', this)">6T</button>
+                  <button class="btn" style="padding:3px 8px; font-size:11px;" onclick="changeModalChartPeriod('1Y', this)">1N</button>
+                  <button class="btn" style="padding:3px 8px; font-size:11px;" onclick="changeModalChartPeriod('2Y', this)">2N</button>
+                </div>
+              </div>
+
+              <!-- Main Canvas -->
+              <div style="height:370px; position:relative; width:100%;">
+                <canvas id="modalStockChartCanvas"></canvas>
+              </div>
+
+              <!-- Chart Legend & Real-time OHLCV Cursor Display -->
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:11px; color:#64748b; border-top:1px solid #151f30; padding-top:8px; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; gap:12px;">
+                  <span><span style="display:inline-block; width:10px; height:2px; background:#10b981; margin-right:4px;"></span>Đường Giá</span>
+                  <span><span style="display:inline-block; width:10px; height:2px; background:#f59e0b; margin-right:4px;"></span>MA20</span>
+                  <span><span style="display:inline-block; width:10px; height:2px; background:#3b82f6; margin-right:4px;"></span>MA50</span>
+                  <span><span style="display:inline-block; width:10px; height:8px; background:rgba(16,185,129,0.6); margin-right:4px;"></span>Khối Lượng Tăng</span>
+                  <span><span style="display:inline-block; width:10px; height:8px; background:rgba(239,68,68,0.6); margin-right:4px;"></span>Khối Lượng Giảm</span>
+                </div>
+                <div id="modalChartOhlcHover" style="font-family:var(--font-mono); color:#cbd5e1; font-size:11px;">Di chuột trên biểu đồ để xem chi tiết OHLCV từng phiên</div>
+              </div>
+            </div>
+
+            <!-- Right: Trading Side Panel (~30% width) -->
+            <div style="flex: 0 0 310px; display:flex; flex-direction:column; gap:10px;">
+              
+              <!-- Card 1: AI Recommendation -->
+              <div style="background:#070b13; border:1px solid #1e293b; border-radius:8px; padding:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Tín Hiệu Định Lượng</span>
+                  <span class="badge-signal" id="m_panel_signal">—</span>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; background:#0c1220; padding:8px 10px; border-radius:6px; margin-bottom:8px;">
+                  <span style="font-size:11px; color:var(--text-dim);">Điểm Định Lượng AI:</span>
+                  <span style="font-size:18px; font-weight:800; color:var(--vn-green); font-family:var(--font-mono);" id="m_panel_score">—/100</span>
+                </div>
+                <div style="font-size:11px; color:#94a3b8; line-height:1.4;" id="m_panel_rationale">Đang tính toán phân tích chỉ báo...</div>
+              </div>
+
+              <!-- Card 2: Risk-Reward Trading Plan -->
+              <div style="background:#070b13; border:1px solid #1e293b; border-radius:8px; padding:12px;">
+                <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:10px;">🎯 Kế Hoạch Vào Lệnh Chuẩn Quỹ</div>
+                <div style="display:flex; flex-direction:column; gap:6px; font-size:12px;">
+                  <div style="display:flex; justify-content:space-between;">
+                    <span style="color:var(--text-dim);">Vùng mua gom:</span>
+                    <strong style="color:var(--blue-accent); font-family:var(--font-mono);" id="m_panel_entry">—</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between;">
+                    <span style="color:var(--text-dim);">Cắt lỗ (Stop Loss):</span>
+                    <strong style="color:var(--vn-red); font-family:var(--font-mono);" id="m_panel_stoploss">—</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between;">
+                    <span style="color:var(--text-dim);">Chốt lời 1 (TP1):</span>
+                    <strong style="color:var(--vn-green); font-family:var(--font-mono);" id="m_panel_tp1">—</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between;">
+                    <span style="color:var(--text-dim);">Chốt lời 2 (TP2):</span>
+                    <strong style="color:var(--vn-green); font-family:var(--font-mono);" id="m_panel_tp2">—</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; border-top:1px solid #1e293b; padding-top:6px; margin-top:2px;">
+                    <span style="color:var(--text-dim);">Tỷ lệ R:R:</span>
+                    <strong style="color:var(--vn-yellow); font-family:var(--font-mono);" id="m_panel_rr">—</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 3: Momentum Indicators -->
+              <div style="background:#070b13; border:1px solid #1e293b; border-radius:8px; padding:12px;">
+                <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:8px;">⚡ Chỉ Báo Xung Lực</div>
+                <div style="display:flex; flex-direction:column; gap:6px; font-size:11px;">
+                  <div style="display:flex; justify-content:space-between;">
+                    <span style="color:var(--text-dim);">RSI (14):</span>
+                    <strong id="m_panel_rsi" style="color:#fff; font-family:var(--font-mono);">—</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between;">
+                    <span style="color:var(--text-dim);">MACD:</span>
+                    <strong id="m_panel_macd" style="color:#fff; font-family:var(--font-mono);">—</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between;">
+                    <span style="color:var(--text-dim);">Dòng tiền CLV:</span>
+                    <strong id="m_panel_clv" style="color:#fff;">—</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between;">
+                    <span style="color:var(--text-dim);">Sức mạnh Alpha (20P):</span>
+                    <strong id="m_panel_alpha" style="color:#fff; font-family:var(--font-mono);">—</strong>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Tab Content 1: Tech & Order Flow -->
+        <div id="mTabTech" class="modal-tab-content" style="display:none;">
+          <div class="dashboard-grid">
+            <div class="col-6">
+              <div class="stat-tile">
+                <div class="stat-tile-label">ĐỘNG LƯỢNG KỸ THUẬT</div>
+                <div style="display:flex; justify-content:space-between; margin-top:4px;">
+                  <span>RSI (14): <strong id="m_rsi">—</strong></span>
+                  <span>MACD: <strong id="m_macd">—</strong></span>
+                  <span>EMA20: <strong id="m_ema20">—</strong></span>
+                </div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="stat-tile">
+                <div class="stat-tile-label">DÒNG TIỀN (ORDER FLOW)</div>
+                <div style="margin-top:4px;" id="m_orderflow">—</div>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="stat-tile">
+                <div class="stat-tile-label">CÁC MỐC THOÁI LUI FIBONACCI (HỖ TRỢ & KHÁNG CỰ)</div>
+                <div style="display:flex; justify-content:space-between; margin-top:6px; font-family:var(--font-mono); font-size:11.5px;" id="m_fibo">
+                  <!-- Rendered via JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Content 2: Fundamental Health -->
+        <div id="mTabFund" class="modal-tab-content" style="display:none;">
+          <div class="dashboard-grid">
+            <div class="col-3"><div class="stat-tile"><div class="stat-tile-label">P/E TRAILING</div><div class="stat-tile-val" id="m_pe">—</div></div></div>
+            <div class="col-3"><div class="stat-tile"><div class="stat-tile-label">P/B</div><div class="stat-tile-val" id="m_pb">—</div></div></div>
+            <div class="col-3"><div class="stat-tile"><div class="stat-tile-label">ROE (%)</div><div class="stat-tile-val" id="m_roe">—</div></div></div>
+            <div class="col-3"><div class="stat-tile"><div class="stat-tile-label">PIOTROSKI F-SCORE</div><div class="stat-tile-val" id="m_fscore">—/9</div></div></div>
+            <div class="col-6"><div class="stat-tile"><div class="stat-tile-label">SỨC KHỎE TÀI CHÍNH ALTMAN Z-SCORE</div><div id="m_zscore" style="font-weight:700;">—</div></div></div>
+            <div class="col-6"><div class="stat-tile"><div class="stat-tile-label">VỐN HÓA THỊ TRƯỜNG</div><div id="m_market_cap" style="font-weight:700;">— tỷ</div></div></div>
+          </div>
+          <div style="margin-top:12px; padding:10px 14px; background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); border-radius:6px; font-size:11px; color:var(--text-muted); line-height:1.5;">
+            📌 <strong>Nguồn Dữ Liệu:</strong> P/E, P/B, ROE, Vốn hóa trích xuất trực tiếp từ <strong>Yahoo Finance (xác thực)</strong>. Các chỉ số chuyên sâu như Piotroski F-Score (9 chỉ tiêu) và Altman Z-Score đòi hỏi số liệu báo cáo tài chính kiểm toán chi tiết 3 năm liên tiếp (chưa hỗ trợ qua cổng công khai miễn phí).
+          </div>
+        </div>
+
+        <!-- Tab Content 3: Trade Plan & Peer Comparison -->
+        <div id="mTabPlan" class="modal-tab-content" style="display:none;">
+          <div class="stat-tile" style="margin-bottom:12px; background:rgba(30,58,138,0.2);">
+            <div class="stat-tile-label">KẾ HOẠCH GIAO DỊCH CHUẨN ĐỊNH LƯỢNG</div>
+            <div style="display:flex; flex-wrap:wrap; gap:16px; margin-top:6px; font-size:12.5px;">
+              <div>🎯 <strong>Vùng Gom:</strong> <span class="up" id="m_entry">—</span></div>
+              <div>🛑 <strong>Cắt Lỗ:</strong> <span class="down" id="m_stoploss">—</span></div>
+              <div>🏆 <strong>Mục Tiêu 1:</strong> <span class="up" id="m_tp1">—</span></div>
+              <div>🚀 <strong>Mục Tiêu 2:</strong> <span class="up" id="m_tp2">—</span></div>
+              <div>⚖️ <strong>Tỷ Lệ R:R:</strong> <span id="m_rr">—</span></div>
+            </div>
+          </div>
+
+          <div class="stat-tile" style="margin-bottom:12px;">
+            <div class="stat-tile-label">NGUYÊN TẮC GIAO DỊCH & QUẢN TRỊ VỐN</div>
+            <ul style="font-size:11.5px; color:#cbd5e1; margin-left:18px; margin-top:4px; line-height:1.6;" id="m_rules">
+              <!-- Rendered via JS -->
+            </ul>
+          </div>
+
+          <div class="stat-tile">
+            <div class="stat-tile-label">SO SÁNH VỚI CỔ PHIẾU CÙNG NGÀNH (PEER COMPARISON)</div>
+            <div class="table-container" style="margin-top:6px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="text-align:left;">Mã CP</th>
+                    <th>Giá</th>
+                    <th>+/- %</th>
+                    <th>Điểm AI</th>
+                    <th>P/E</th>
+                    <th>ROE</th>
+                    <th>F-Score</th>
+                  </tr>
+                </thead>
+                <tbody id="m_peers_body">
+                  <tr><td colspan="7" style="text-align:center;">Đang so sánh đối thủ ngành...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 2: ADD PORTFOLIO POSITION
+       ======================================================== -->
+  <div class="modal-backdrop" id="addPortfolioModal" onclick="closeModalOnBackdrop(event, 'addPortfolioModal')">
+    <div class="modal-content" style="max-width:450px;">
+      <div class="modal-header">
+        <h3 style="font-size:15px; font-weight:700;">➕ Thêm Cổ Phiếu Vào Danh Mục</h3>
+        <button class="btn" onclick="closeModal('addPortfolioModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div>
+            <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:4px;">MÃ CỔ PHIẾU *</label>
+            <input type="text" id="pf_sym" class="form-control" style="width:100%; text-transform:uppercase;" placeholder="Ví dụ: HPG, SSI, FPT..." />
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:4px;">SỐ LƯỢNG NẮM GIỮ (CỔ PHIẾU) *</label>
+            <input type="number" id="pf_shares" class="form-control" style="width:100%;" placeholder="Ví dụ: 1000, 2500..." />
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:4px;">GIÁ VỐN MUA (NGHÌN VND) *</label>
+            <input type="number" step="0.05" id="pf_price" class="form-control" style="width:100%;" placeholder="Ví dụ: 21.2, 135.0..." />
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:4px;">GHI CHÚ CHIẾN LƯỢC</label>
+            <input type="text" id="pf_notes" class="form-control" style="width:100%;" placeholder="Ví dụ: Nắm giữ trung hạn sóng nâng hạng..." />
+          </div>
+          <button class="btn btn-primary" style="margin-top:8px; padding:10px;" onclick="submitNewPortfolioPosition()">Xác Nhận Thêm Vị Thế</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       JAVASCRIPT APPLICATION LOGIC
+       ======================================================== -->
+  <script>
+    const API_BASE = (window.location.protocol === 'file:') ? 'http://127.0.0.1:8000' : '';
+    const AUTH_TOKEN_KEY = 'vnindex_auth_token';
+    let mainChartInstance = null;
+    let portfolioChartInstance = null;
+    let backtestChartInstance = null;
+    let currentPeriod = '1Y';
+    let screenerRawStocks = [];
+    let appBooted = false;
+
+    function getAuthToken() {
+      return localStorage.getItem(AUTH_TOKEN_KEY) || '';
+    }
+
+    function setAuthToken(token) {
+      if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
+      else localStorage.removeItem(AUTH_TOKEN_KEY);
+    }
+
+    function lockAppToLogin(message = '') {
+      appBooted = false;
+      document.body.classList.add('auth-locked');
+      const badge = document.getElementById('authUserBadge');
+      if (badge) badge.style.display = 'none';
+      const errEl = document.getElementById('loginError');
+      if (errEl) {
+        if (message) {
+          errEl.textContent = message;
+          errEl.style.display = 'block';
+        } else {
+          errEl.style.display = 'none';
+        }
+      }
+      setTimeout(() => document.getElementById('loginUsername')?.focus(), 50);
+    }
+
+    function unlockAppForUser(username) {
+      document.body.classList.remove('auth-locked');
+      const badge = document.getElementById('authUserBadge');
+      const label = document.getElementById('authUsernameLabel');
+      if (badge && label) {
+        label.textContent = username || 'admin1';
+        badge.style.display = 'inline-flex';
+      }
+      if (!appBooted) {
+        appBooted = true;
+        initCopilotApiKey();
+        refreshAllModules(false);
+      }
+    }
+
+    // Formatters
+    const fmt = (num, dec = 2) => (num === null || num === undefined || isNaN(num)) ? '—' : Number(num).toLocaleString('vi-VN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const fmtVol = (num) => (num === null || num === undefined || isNaN(num)) ? '—' : Number(num).toLocaleString('vi-VN');
+
+    async function fetchApi(endpoint, opts = {}) {
+      let base = API_BASE;
+      if (window.location.protocol === 'file:') {
+        base = 'http://127.0.0.1:8000';
+      }
+      const token = getAuthToken();
+      const headers = new Headers(opts.headers || {});
+      if (token && !headers.has('Authorization')) {
+        headers.set('Authorization', `Bearer ${token}`);
+      }
+      const fetchOpts = { ...opts, headers };
+
+      try {
+        const res = await fetch(`${base}${endpoint}`, fetchOpts);
+        if (res.status === 401) {
+          setAuthToken('');
+          if (endpoint !== '/api/auth/me' && endpoint !== '/api/auth/login') {
+            lockAppToLogin('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+          }
+          const err401 = await res.json().catch(() => ({ detail: 'Chưa đăng nhập' }));
+          throw new Error(err401.detail || 'Chưa đăng nhập');
+        }
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: res.statusText }));
+          throw new Error(err.detail || 'Lỗi API');
+        }
+        return await res.json();
+      } catch (err) {
+        if (window.location.protocol === 'file:' && base === 'http://127.0.0.1:8000') {
+          try {
+            const res2 = await fetch(`http://127.0.0.1:8001${endpoint}`, fetchOpts);
+            if (res2.status === 401) {
+              setAuthToken('');
+              if (endpoint !== '/api/auth/me' && endpoint !== '/api/auth/login') {
+                lockAppToLogin('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+              }
+              throw new Error('Chưa đăng nhập');
+            }
+            if (res2.ok) return await res2.json();
+          } catch (_) {}
+        }
+        throw err;
+      }
+    }
+
+    // CLOCK
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('liveClock').textContent = now.toLocaleTimeString('vi-VN') + ' ' + now.toLocaleDateString('vi-VN');
+    }, 1000);
+
+    // TAB NAVIGATION SWITCHER
+    function switchTab(targetPageId, btnEl) {
+      document.querySelectorAll('.module-page').forEach(p => p.classList.remove('active-page'));
+      document.querySelectorAll('.module-tab-btn').forEach(b => b.classList.remove('active'));
+      
+      const target = document.getElementById(targetPageId);
+      if (target) target.classList.add('active-page');
+      btnEl.classList.add('active');
+
+      // Trigger redraws if switching to chart tabs
+      if (targetPageId === 'tab-technical') {
+        setTimeout(() => loadMainTechnicalChart(currentPeriod), 50);
+      } else if (targetPageId === 'tab-portfolio') {
+        setTimeout(() => loadPortfolio(), 50);
+      } else if (targetPageId === 'tab-screener') {
+        if (!screenerRawStocks || screenerRawStocks.length === 0) {
+          loadStockRecommendations(false);
+        } else {
+          applyScreenerFilters();
+        }
+      } else if (targetPageId === 'tab-heatmap') {
+        renderHeatmap();
+        loadSectorRotation();
+      }
+    }
+
+    // 1. TOP TICKER & SESSION
+    async function loadTickerAndSession() {
+      try {
+        const [sess, indices] = await Promise.all([
+          fetchApi('/api/market/session'),
+          fetchApi('/api/market/history?symbol=VNINDEX&period=1M')
+        ]);
+        
+        const sessEl = document.getElementById('sessionStatusText');
+        if (sessEl && sess) sessEl.textContent = `${sess.market} • ${sess.state}`;
+
+        const syms = [
+          { id: 'vnindex', sym: 'VNINDEX' },
+          { id: 'vn30', sym: 'VN30' },
+          { id: 'hnx', sym: 'HNX' },
+          { id: 'upcom', sym: 'UPCOM' },
+          { id: 'vn30f', sym: 'VN30F1M' }
+        ];
+
+        // Fetch all ticker indicators concurrently in parallel
+        await Promise.all(syms.map(async item => {
+          try {
+            const res = await fetchApi(`/api/market/history?symbol=${item.sym}&period=1M`);
+            const arr = res.data || [];
+            if (arr.length > 0) {
+              const last = arr[arr.length - 1];
+              const prev = arr.length > 1 ? arr[arr.length - 2] : last;
+              const diff = last.close - prev.close;
+              const pct = prev.close ? (diff / prev.close) * 100 : 0;
+              const colorClass = diff >= 0 ? 'up' : 'down';
+              const sign = diff >= 0 ? '+' : '';
+
+              const priceEl = document.getElementById(`top_${item.id}`);
+              const chgEl = document.getElementById(`top_${item.id}_chg`);
+              if (priceEl) priceEl.textContent = fmt(last.close);
+              if (chgEl) chgEl.innerHTML = `<span class="${colorClass}">${sign}${fmt(pct, 2)}%</span>`;
+            }
+          } catch (e) {}
+        }));
+      } catch (e) {}
+    }
+
+    // 2. PAGE 1: MARKET OVERVIEW & AI OUTLOOK
+    async function loadMarketOverview(force = false) {
+      try {
+        const ov = await fetchApi(`/api/market/overview?refresh=${force}`);
+        const outlook = ov.ai_market_outlook;
+
+        document.getElementById('ov_regime_badge').textContent = outlook.trend_regime;
+        document.getElementById('ov_ai_summary').innerHTML = outlook.summary;
+        document.getElementById('ov_support').textContent = `${fmt(outlook.support_levels[0])} – ${fmt(outlook.support_levels[1])}`;
+        document.getElementById('ov_resistance').textContent = `${fmt(outlook.resistance_levels[0])} – ${fmt(outlook.resistance_levels[1])}`;
+        document.getElementById('ov_flow_state').textContent = outlook.flow_state;
+        document.getElementById('ov_tactical').textContent = outlook.tactical_advice;
+
+        // Breadth & Liquidity
+        document.getElementById('stat_advances').textContent = `${ov.breadth.advances + ov.breadth.ceilings} Tăng`;
+        document.getElementById('stat_declines').textContent = `${ov.breadth.declines + ov.breadth.floors} Giảm`;
+        document.getElementById('stat_breadth_detail').textContent = `${ov.breadth.ceilings} Trần • ${ov.breadth.floors} Sàn • ${ov.breadth.unchanged} Đứng giá`;
+
+        document.getElementById('stat_turnover').textContent = `${fmt(ov.liquidity.total_turnover_billion, 1)} tỷ`;
+        const vol20 = ov.liquidity.vol_vs_20d_pct;
+        document.getElementById('stat_vol_vs_20d').innerHTML = `So với TB20 phiên: <strong class="${vol20 >= 0 ? 'up' : 'down'}">${vol20 >= 0 ? '+' : ''}${fmt(vol20, 1)}%</strong>`;
+
+        document.getElementById('stat_health_score').textContent = `${outlook.market_health_score}/100`;
+        document.getElementById('stat_health_label').textContent = outlook.health_label;
+
+        // Top 10 Gainers
+        document.getElementById('topGainersBody').innerHTML = ov.top_gainers.map(s => `
+          <tr onclick="openStockDetailModal('${s.symbol}')">
+            <td style="font-weight:700; color:#fff; text-align:left;">${s.symbol}</td>
+            <td class="up">${fmt(s.close)}</td>
+            <td class="up">+${fmt(s.change_day_pct)}%</td>
+            <td>${fmtVol(s.volume)}</td>
+          </tr>
+        `).join('');
+
+        // Top 10 Losers
+        document.getElementById('topLosersBody').innerHTML = ov.top_losers.map(s => `
+          <tr onclick="openStockDetailModal('${s.symbol}')">
+            <td style="font-weight:700; color:#fff; text-align:left;">${s.symbol}</td>
+            <td class="down">${fmt(s.close)}</td>
+            <td class="down">${fmt(s.change_day_pct)}%</td>
+            <td>${fmtVol(s.volume)}</td>
+          </tr>
+        `).join('');
+
+        // Top 10 Surges
+        document.getElementById('topSurgesBody').innerHTML = ov.top_surges.map(s => `
+          <tr onclick="openStockDetailModal('${s.symbol}')">
+            <td style="font-weight:700; color:#fff; text-align:left;">${s.symbol}</td>
+            <td class="${s.change_day_pct >= 0 ? 'up' : 'down'}">${fmt(s.close)}</td>
+            <td style="color:var(--vn-yellow); font-weight:700;">${fmt(s.vol_ratio, 2)}x</td>
+            <td>${fmtVol(s.volume)}</td>
+          </tr>
+        `).join('');
+
+        // Sector Leaders Table
+        document.getElementById('sectorLeadersBody').innerHTML = ov.sector_leaders.map(sec => `
+          <tr>
+            <td style="font-weight:700; color:#fff; text-align:left;">${sec.sector}</td>
+            <td>${sec.stocks_count} mã</td>
+            <td class="${sec.avg_change_pct >= 0 ? 'up' : 'down'}" style="font-weight:700;">
+              ${sec.avg_change_pct >= 0 ? '+' : ''}${fmt(sec.avg_change_pct)}%
+            </td>
+            <td>${fmt(sec.turnover_billion, 1)} tỷ</td>
+            <td><span class="badge-signal ${sec.avg_change_pct >= 0 ? 'badge-buy-strong' : 'badge-watch'}">${sec.avg_change_pct >= 0 ? 'Dòng tiền vào' : 'Áp lực bán'}</span></td>
+          </tr>
+        `).join('');
+
+      } catch (e) { console.warn('Overview error:', e); }
+    }
+
+    // 3. PAGE 2: HEATMAP & SECTOR ROTATION
+    async function renderHeatmap() {
+      try {
+        const ex = document.getElementById('hmExchangeSelect').value;
+        const res = await fetchApi(`/api/market/heatmap?exchange=${ex}`);
+        const container = document.getElementById('heatmapContainer');
+        const stocks = res.stocks || [];
+
+        if (stocks.length === 0) {
+          container.innerHTML = '<div style="padding:20px; color:var(--text-dim);">Không có dữ liệu cổ phiếu cho bộ lọc này.</div>';
+          return;
+        }
+
+        container.innerHTML = stocks.map(s => {
+          let bg = '#162238';
+          let textColor = '#fff';
+          if (s.status_tag === 'CEILING') bg = 'rgba(168, 85, 247, 0.4)';
+          else if (s.status_tag === 'FLOOR') bg = 'rgba(6, 182, 212, 0.4)';
+          else if (s.change_day_pct > 0) bg = `rgba(34, 197, 94, ${Math.min(0.85, 0.25 + s.change_day_pct * 0.1)})`;
+          else if (s.change_day_pct < 0) bg = `rgba(239, 68, 68, ${Math.min(0.85, 0.25 + Math.abs(s.change_day_pct) * 0.1)})`;
+
+          const sign = s.change_day_pct >= 0 ? '+' : '';
+
+          return `
+            <div class="heatmap-tile" style="background:${bg};" onclick="openStockDetailModal('${s.symbol}')">
+              <div class="heatmap-sym">${s.symbol}</div>
+              <div class="heatmap-pct" style="color:${textColor};">${sign}${fmt(s.change_day_pct)}%</div>
+              <div style="font-size:9.5px; color:#cbd5e1; margin-top:2px;">${fmt(s.close)}</div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {}
+    }
+
+    async function loadSectorRotation() {
+      try {
+        const rot = await fetchApi('/api/market/sector-rotation');
+        const renderBadge = (secList, containerId, badgeClass) => {
+          const el = document.getElementById(containerId);
+          if (!el) return;
+          if (secList.length === 0) el.innerHTML = '<span style="color:var(--text-dim); font-size:11px;">Chưa có ngành</span>';
+          else el.innerHTML = secList.map(s => `<span class="badge-signal ${badgeClass}" style="margin-right:4px; margin-bottom:4px;">${s}</span>`).join('');
+        };
+
+        renderBadge(rot.leading_sectors, 'quadrantLeading', 'badge-buy-strong');
+        renderBadge(rot.improving_sectors, 'quadrantImproving', 'badge-accumulate');
+        renderBadge(rot.weakening_sectors, 'quadrantWeakening', 'badge-watch');
+        renderBadge(rot.lagging_sectors, 'quadrantLagging', 'badge-signal');
+      } catch (e) {}
+    }
+
+    // 5. PAGE 4: SMART SCREENER (INSTITUTIONAL QUANTITATIVE SCANNER)
+    function switchScreenerSubView(mode, btn) {
+      const vLive = document.getElementById('screenerViewLive');
+      const vPerf = document.getElementById('screenerViewPerf');
+      const btnLive = document.getElementById('btnSubScreenerLive');
+      const btnPerf = document.getElementById('btnSubScreenerPerf');
+
+      if (mode === 'live') {
+        if (vLive) vLive.style.display = 'block';
+        if (vPerf) vPerf.style.display = 'none';
+        if (btnLive) btnLive.className = 'btn btn-primary';
+        if (btnPerf) btnPerf.className = 'btn';
+      } else {
+        if (vLive) vLive.style.display = 'none';
+        if (vPerf) vPerf.style.display = 'block';
+        if (btnLive) btnLive.className = 'btn';
+        if (btnPerf) btnPerf.className = 'btn btn-primary';
+        loadScreenerPerformance();
+      }
+    }
+
+    async function loadStockRecommendations(force = false) {
+      try {
+        const res = await fetchApi(`/api/screener?refresh=${force}&limit=120`);
+        screenerRawStocks = res.results || res.stocks || [];
+        
+        // 1. Update quick stat counters
+        const cStrong = document.getElementById('scCountStrongBuy');
+        const cBuy = document.getElementById('scCountBuy');
+        const cWatch = document.getElementById('scCountWatch');
+        const cHeat = document.getElementById('scCountOverheated');
+
+        if (cStrong) cStrong.textContent = res.tiers_summary?.STRONG_BUY ?? screenerRawStocks.filter(s => s.tier === 'STRONG_BUY').length;
+        if (cBuy) cBuy.textContent = res.tiers_summary?.BUY ?? screenerRawStocks.filter(s => s.tier === 'BUY').length;
+        if (cWatch) cWatch.textContent = res.tiers_summary?.WATCHLIST ?? screenerRawStocks.filter(s => s.tier === 'WATCHLIST').length;
+        if (cHeat) cHeat.textContent = res.patterns_summary?.OVERHEATED ?? screenerRawStocks.filter(s => s.pattern === 'OVERHEATED_RISK' || s.tier === 'AVOID').length;
+
+        // 1.5. Render Market Regime Filter Banner
+        const regimeBanner = document.getElementById('screenerMarketRegimeBanner');
+        if (regimeBanner && res.market_regime) {
+          const mr = res.market_regime;
+          const isUp = mr.regime === 'UPTREND';
+          const isDown = mr.regime === 'DOWNTREND';
+          const borderColor = isUp ? 'rgba(16,185,129,0.5)' : (isDown ? 'rgba(239,68,68,0.5)' : 'rgba(245,158,11,0.5)');
+          const bgGrad = isUp 
+            ? 'linear-gradient(90deg, rgba(16,185,129,0.12) 0%, rgba(15,23,42,0.85) 100%)'
+            : (isDown 
+                ? 'linear-gradient(90deg, rgba(239,68,68,0.12) 0%, rgba(15,23,42,0.85) 100%)'
+                : 'linear-gradient(90deg, rgba(245,158,11,0.12) 0%, rgba(15,23,42,0.85) 100%)');
+          const badgeBg = isUp ? '#10b981' : (isDown ? '#ef4444' : '#f59e0b');
+
+          regimeBanner.style.display = 'block';
+          regimeBanner.style.border = `1px solid ${borderColor}`;
+          regimeBanner.style.background = bgGrad;
+          regimeBanner.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <span class="badge" style="background:${badgeBg}; color:#fff; font-weight:800; font-size:12px; padding:4px 10px;">
+                  ${isUp ? '📈 ' : (isDown ? '🚨 ' : '🔄 ')}${mr.regime_label || mr.regime}
+                </span>
+                <span style="font-size:13px; font-weight:700; color:#fff;">
+                  VN-Index: ${fmt(mr.index_close)} 
+                  <span style="font-size:11.5px; font-weight:normal; color:var(--text-dim); margin-left:6px;">
+                    (EMA20: ${fmt(mr.ema20)} | EMA50: ${fmt(mr.ema50)} | ADX: ${mr.adx} | CMF: ${mr.cmf20})
+                  </span>
+                </span>
+              </div>
+              <div>
+                <span class="badge" style="background:rgba(255,255,255,0.08); color:#cbd5e1; font-size:11px;">
+                  Mức độ rủi ro: <strong style="color:${isDown ? 'var(--vn-red)' : (isUp ? 'var(--vn-green)' : 'var(--vn-yellow)')};">${mr.risk_level}</strong>
+                </span>
+              </div>
+            </div>
+            <div style="margin-top:8px; font-size:12px; color:#cbd5e1; line-height:1.5;">
+              💡 <strong>Khuyến nghị định lượng:</strong> ${mr.advice || ''}
+            </div>
+          `;
+        }
+
+        // 2. Render Top Recommendation Cards (Top 4 candidates)
+        renderTopRecommendationCards(res.top_recommendations || screenerRawStocks.filter(s => s.tier === 'STRONG_BUY' || s.tier === 'BUY').slice(0, 4));
+
+        // 3. Populate sector dropdown if needed
+        const secSelect = document.getElementById('screenerSector');
+        if (secSelect && secSelect.options.length <= 1) {
+          const allSectors = [...new Set(screenerRawStocks.map(s => s.sector).filter(Boolean))].sort();
+          allSectors.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s;
+            opt.textContent = s;
+            secSelect.appendChild(opt);
+          });
+        }
+
+        applyScreenerFilters();
+      } catch (e) {
+        console.warn('loadStockRecommendations error:', e);
+      }
+    }
+
+    function renderTopRecommendationCards(cards) {
+      const grid = document.getElementById('screenerTopCardsGrid');
+      if (!grid) return;
+      if (!cards || cards.length === 0) {
+        grid.innerHTML = '<div style="padding:15px; color:var(--text-dim); grid-column:1/-1;">Chưa có mã khuyến nghị nổi bật trong phiên hiện tại.</div>';
+        return;
+      }
+
+      grid.innerHTML = cards.map(c => {
+        const isUp = (c.change_day_pct || 0) >= 0;
+        const tierBadge = c.tier === 'STRONG_BUY' 
+          ? '<span class="badge-signal badge-buy-strong">🚀 STRONG BUY</span>'
+          : '<span class="badge-signal badge-accumulate">📈 BUY TÍCH LŨY</span>';
+
+        return `
+          <div class="col-3">
+            <div class="stat-tile" style="border: 1px solid rgba(16,185,129,0.3); background: linear-gradient(180deg, rgba(16,185,129,0.06) 0%, rgba(15,23,42,0.8) 100%); cursor:pointer;" onclick="openStockDetailModal('${c.symbol}')">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+                <div>
+                  <span style="font-size:16px; font-weight:800; color:#fff;">${c.symbol}</span>
+                  <span class="badge" style="margin-left:4px; font-size:10px;">${c.exchange || 'HOSE'}</span>
+                  <div style="font-size:11px; color:var(--text-dim); margin-top:2px;">${c.sector}</div>
+                </div>
+                ${tierBadge}
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;">
+                <span style="font-size:18px; font-weight:800; color:#fff;">${fmt(c.close)}</span>
+                <span class="${isUp ? 'up' : 'down'}" style="font-weight:700; font-size:13px;">${isUp ? '+' : ''}${fmt(c.change_day_pct)}%</span>
+                <span style="font-size:12px; color:var(--vn-green); font-weight:700;">Score: ${c.score}/100</span>
+              </div>
+
+              <div style="font-size:11px; color:#cbd5e1; background:rgba(30,41,59,0.6); padding:6px 8px; border-radius:4px; margin-bottom:8px;">
+                <div>🎯 <strong>Vùng Gom:</strong> ${fmt(c.entry_low)} – ${fmt(c.entry_high)}</div>
+                <div>🎯 <strong>Mục Tiêu TP1:</strong> <span class="up">${fmt(c.take_profit_1)}</span> | <strong>SL:</strong> <span class="down">${fmt(c.stop_loss)}</span></div>
+                <div>⚡ <strong>R:R:</strong> ${c.risk_reward}x • <strong>Vol:</strong> ${c.vol_ratio}x TB20</div>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="badge" style="font-size:10px; background:rgba(59,130,246,0.15); color:#60a5fa;">${c.pattern_label || c.pattern || 'Tích Lũy'}</span>
+                <button class="btn btn-sm btn-primary" style="padding:2px 8px; font-size:10.5px;" onclick="event.stopPropagation(); openStockDetailModal('${c.symbol}')">📈 Xem Chart</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyScreenerFilters() {
+      const q = document.getElementById('screenerSearch')?.value?.trim()?.toUpperCase() || '';
+      const ex = document.getElementById('screenerExchange')?.value || 'ALL';
+      const sec = document.getElementById('screenerSector')?.value || 'ALL';
+      const tier = document.getElementById('screenerTier')?.value || 'ALL';
+      const pat = document.getElementById('screenerPattern')?.value || 'ALL';
+      const style = document.getElementById('screenerStyle')?.value || 'ALL';
+
+      const filtered = screenerRawStocks.filter(s => {
+        if (q && !s.symbol.includes(q) && !(s.company_name || '').toUpperCase().includes(q)) return false;
+        if (ex !== 'ALL' && s.exchange !== ex) return false;
+        if (sec !== 'ALL' && s.sector !== sec) return false;
+        if (tier !== 'ALL' && s.tier !== tier) return false;
+        if (pat !== 'ALL' && s.pattern !== pat && !(s.patterns || []).includes(pat)) return false;
+        if (style !== 'ALL' && s.style_primary !== style && !(s.styles || []).includes(style)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('screenerTableBody');
+      if (!tbody) return;
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="17" style="text-align:center; padding:25px; color:var(--text-muted);">Không tìm thấy mã cổ phiếu nào phù hợp với bộ lọc hiện tại.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => {
+        let badgeClass = 'badge-signal';
+        if (s.tier === 'STRONG_BUY') badgeClass += ' badge-buy-strong';
+        else if (s.tier === 'BUY') badgeClass += ' badge-accumulate';
+        else if (s.tier === 'WATCHLIST') badgeClass += ' badge-watch';
+        else if (s.tier === 'AVOID') badgeClass += ' down';
+
+        const patBadge = s.pattern_label || s.pattern || 'Tích Lũy';
+
+        const wTrend = s.weekly_trend || 'SIDEWAY';
+        const wBadge = wTrend.includes('BULL') 
+          ? '<span class="badge" style="background:rgba(16,185,129,0.15); color:#10b981; font-size:10px;">📈 Tăng</span>'
+          : (wTrend.includes('BEAR') 
+              ? '<span class="badge" style="background:rgba(239,68,68,0.15); color:#ef4444; font-size:10px;">📉 Giảm</span>'
+              : '<span class="badge" style="background:rgba(148,163,184,0.15); color:#94a3b8; font-size:10px;">⚪ Đi ngang</span>');
+
+        const cmfVal = s.cmf != null ? Number(s.cmf) : 0;
+        const cmfColor = cmfVal > 0.03 ? 'var(--vn-green)' : (cmfVal < -0.03 ? 'var(--vn-red)' : '#cbd5e1');
+
+        return `
+          <tr onclick="openStockDetailModal('${s.symbol}')" style="cursor:pointer;" title="Nhấp chuột để mở biểu đồ kỹ thuật và kế hoạch giao dịch ${s.symbol}">
+            <td style="font-weight:800; color:#fff; text-align:left;">
+              ${s.symbol}
+            </td>
+            <td><span class="badge" style="font-size:10px;">${s.exchange || 'HOSE'}</span></td>
+            <td style="color:var(--text-dim); text-align:left; font-size:11.5px;">${s.sector}</td>
+            <td><span class="${badgeClass}">${s.signal || s.tier}</span></td>
+            <td><span class="badge" style="font-size:10px; background:rgba(59,130,246,0.15); color:#60a5fa; border:1px solid rgba(59,130,246,0.25);">${patBadge}</span></td>
+            <td style="font-weight:700; color:var(--vn-green);">${s.score}</td>
+            <td style="font-weight:700;">${fmt(s.close)}</td>
+            <td class="${s.change_day_pct >= 0 ? 'up' : 'down'}" style="font-weight:700;">${s.change_day_pct >= 0 ? '+' : ''}${fmt(s.change_day_pct)}%</td>
+            <td>${wBadge}</td>
+            <td style="font-weight:600; color:${s.mfi >= 50 ? 'var(--vn-green)' : '#cbd5e1'};">${s.mfi != null ? s.mfi : '—'}</td>
+            <td style="font-weight:700; color:${cmfColor};">${s.cmf != null ? (s.cmf > 0 ? '+' : '') + s.cmf : '—'}</td>
+            <td style="font-weight:700; color:${(s.vol_ratio || 1) >= 1.25 ? 'var(--vn-yellow)' : '#cbd5e1'};">${s.vol_ratio != null ? s.vol_ratio + 'x' : '1.0x'}</td>
+            <td style="font-size:11px; color:#cbd5e1;">${s.order_flow?.signal || 'Cân bằng'}</td>
+            <td style="color:var(--blue-accent); font-weight:600;">${fmt(s.entry_low)} – ${fmt(s.entry_high)}</td>
+            <td class="down">${fmt(s.stop_loss)}</td>
+            <td class="up">${fmt(s.take_profit_1)}</td>
+            <td style="font-weight:700;">${s.risk_reward != null ? s.risk_reward + 'x' : '—'}</td>
+            <td><button class="btn btn-primary" style="padding:3px 8px; font-size:11px;" onclick="event.stopPropagation(); openStockDetailModal('${s.symbol}')">📈 Xem Chart</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadScreenerPerformance(refresh = false) {
+      try {
+        const tbody = document.getElementById('screenerPerfTableBody');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; padding:20px;">Đang tải dữ liệu kiểm chứng hiệu suất thực tế...</td></tr>';
+
+        const res = await fetchApi(`/api/screener/signals-performance?refresh=${refresh}`);
+        if (!res || !res.signals) return;
+
+        // Populate summary stats
+        const elTotal = document.getElementById('perfTotalSignals');
+        const elT5Win = document.getElementById('perfT5WinRate');
+        const elT5Avg = document.getElementById('perfT5Avg');
+        const elT10Win = document.getElementById('perfT10WinRate');
+        const elT10Avg = document.getElementById('perfT10Avg');
+        const elT20Win = document.getElementById('perfT20WinRate');
+        const elT20Avg = document.getElementById('perfT20Avg');
+
+        const vnT5 = res.benchmark_vnindex?.vn_t5_avg != null ? ` (VNINDEX: ${res.benchmark_vnindex.vn_t5_avg >= 0 ? '+' : ''}${res.benchmark_vnindex.vn_t5_avg}%)` : '';
+        const vnT10 = res.benchmark_vnindex?.vn_t10_avg != null ? ` (VNINDEX: ${res.benchmark_vnindex.vn_t10_avg >= 0 ? '+' : ''}${res.benchmark_vnindex.vn_t10_avg}%)` : '';
+        const vnT20 = res.benchmark_vnindex?.vn_t20_avg != null ? ` (VNINDEX: ${res.benchmark_vnindex.vn_t20_avg >= 0 ? '+' : ''}${res.benchmark_vnindex.vn_t20_avg}%)` : '';
+
+        if (elTotal) elTotal.textContent = `${res.total_signals || res.signals.length} tín hiệu`;
+        if (elT5Win) elT5Win.textContent = `${res.t5_stats?.win_rate ?? 0}% Win Rate`;
+        if (elT5Avg) elT5Avg.textContent = `Lãi TB: ${res.t5_stats?.avg_return >= 0 ? '+' : ''}${res.t5_stats?.avg_return ?? 0}%${vnT5}`;
+        if (elT10Win) elT10Win.textContent = `${res.t10_stats?.win_rate ?? 0}% Win Rate`;
+        if (elT10Avg) elT10Avg.textContent = `Lãi TB: ${res.t10_stats?.avg_return >= 0 ? '+' : ''}${res.t10_stats?.avg_return ?? 0}%${vnT10}`;
+        if (elT20Win) elT20Win.textContent = `${res.t20_stats?.win_rate ?? 0}% Win Rate`;
+        if (elT20Avg) elT20Avg.textContent = `Lãi TB: ${res.t20_stats?.avg_return >= 0 ? '+' : ''}${res.t20_stats?.avg_return ?? 0}%${vnT20}`;
+
+        // Render table
+        if (!tbody) return;
+        tbody.innerHTML = res.signals.map(s => {
+          const r5 = s.return_t5;
+          const r10 = s.return_t10;
+          const r20 = s.return_t20;
+
+          const fmtRet = (r, p) => {
+            if (r == null) return '<span style="color:var(--text-dim);">Đang theo dõi</span>';
+            const color = r >= 0 ? 'up' : 'down';
+            const sign = r >= 0 ? '+' : '';
+            return `<span class="${color}">${fmt(p)} (${sign}${fmt(r)}%)</span>`;
+          };
+
+          return `
+            <tr onclick="openStockDetailModal('${s.symbol}')" style="cursor:pointer;">
+              <td style="font-weight:700; color:#fff; text-align:left;">${s.symbol}</td>
+              <td><span class="badge" style="font-size:10px;">${s.exchange || 'HOSE'}</span></td>
+              <td style="font-size:11.5px; color:var(--text-dim);">${s.signal_date}</td>
+              <td><span class="badge-signal ${s.tier === 'STRONG_BUY' ? 'badge-buy-strong' : 'badge-accumulate'}">${s.tier}</span></td>
+              <td><span class="badge" style="font-size:10px; background:rgba(59,130,246,0.15); color:#60a5fa;">${s.pattern || 'Tích lũy'}</span></td>
+              <td style="font-weight:700; color:var(--vn-green);">${s.score}</td>
+              <td style="font-weight:700;">${fmt(s.entry_price)}</td>
+              <td class="down">${fmt(s.stop_loss)}</td>
+              <td>${fmtRet(r5, s.price_t5)}</td>
+              <td>${fmtRet(r10, s.price_t10)}</td>
+              <td>${fmtRet(r20, s.price_t20)}</td>
+              <td><span class="badge" style="font-size:10px; background:${s.status === 'COMPLETED' ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)'}; color:${s.status === 'COMPLETED' ? '#10b981' : '#f59e0b'};">${s.status || 'TRACKING'}</span></td>
+            </tr>
+          `;
+        }).join('');
+      } catch (e) {
+        console.warn('loadScreenerPerformance error:', e);
+      }
+    }
+
+    // 6. PAGE 5: TECHNICAL CHART & AI FORECAST
+    async function loadMainTechnicalChart(period = '1Y', refresh = false) {
+      try {
+        const [histRes, healthRes, forecastRes] = await Promise.all([
+          fetchApi(`/api/market/history?symbol=VNINDEX&period=${period}&refresh=${refresh}`),
+          fetchApi(`/api/market/health-score?refresh=${refresh}`),
+          fetchApi(`/api/forecast?refresh=${refresh}`)
+        ]);
+
+        const data = histRes.data || [];
+        document.getElementById('techChartMeta').textContent = `(${data.length} phiên giao dịch)`;
+
+        const labels = data.map(d => String(d.time).slice(0, 10));
+        const closes = data.map(d => d.close);
+
+        if (mainChartInstance) mainChartInstance.destroy();
+        const ctx = document.getElementById('mainChartCanvas').getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 0, 320);
+        grad.addColorStop(0, 'rgba(34, 197, 94, 0.25)');
+        grad.addColorStop(1, 'rgba(34, 197, 94, 0.0)');
+
+        mainChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'VN-Index',
+              data: closes,
+              borderColor: '#22c55e',
+              backgroundColor: grad,
+              fill: true,
+              tension: 0.15,
+              borderWidth: 2,
+              pointRadius: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { color: 'rgba(255, 255, 255, 0.04)' }, ticks: { color: '#64748b', maxTicksLimit: 8 } },
+              y: { grid: { color: 'rgba(255, 255, 255, 0.04)' }, ticks: { color: '#64748b' } }
+            }
+          }
+        });
+
+        // Health
+        document.getElementById('healthGaugeNum').textContent = `${healthRes.score}/100`;
+        document.getElementById('healthGaugeLabel').textContent = healthRes.label;
+        document.getElementById('healthGaugeAction').textContent = healthRes.action_summary;
+
+        // Health bars
+        const comp = healthRes.components || {};
+        document.getElementById('healthComponentsBars').innerHTML = Object.entries(comp).map(([k, val]) => `
+          <div style="display:flex; justify-content:space-between; font-size:11.5px;">
+            <span style="color:var(--text-muted);">${k.replace(/_/g, ' ')}</span>
+            <strong style="color:#fff; font-family:var(--font-mono);">${val}</strong>
+          </div>
+          <div style="background:#131e33; height:4px; border-radius:2px; overflow:hidden;">
+            <div style="background:var(--vn-green); width:${Math.min(100, val*5)}%; height:100%;"></div>
+          </div>
+        `).join('');
+
+        // Forecast
+        if (forecastRes) {
+          if (forecastRes.market_scenario) document.getElementById('forecastText').textContent = forecastRes.market_scenario;
+          if (forecastRes.forecast_close != null) document.getElementById('fc_price').textContent = `${fmt(forecastRes.forecast_close)} đ`;
+          if (forecastRes.range_low != null && forecastRes.range_high != null) {
+            document.getElementById('fc_range').textContent = `${fmt(forecastRes.range_low, 1)} – ${fmt(forecastRes.range_high, 1)}`;
+          }
+          if (forecastRes.trend_direction) document.getElementById('fc_direction').textContent = forecastRes.trend_direction;
+          if (forecastRes.confidence_score != null) document.getElementById('fc_confidence').textContent = `${forecastRes.confidence_score}%`;
+          if (forecastRes.predicted_return_pct != null) {
+            const elExp = document.getElementById('fc_expected_return');
+            if (elExp) elExp.textContent = `Biến động kỳ vọng: ${forecastRes.predicted_return_pct >= 0 ? '+' : ''}${forecastRes.predicted_return_pct}%`;
+          }
+          if (forecastRes.model) {
+            const elMod = document.getElementById('fcModelStatus');
+            if (elMod) elMod.textContent = forecastRes.model.includes('Prophet') ? 'Meta Prophet Active' : 'ML Active';
+          }
+
+          // Probabilities
+          const probs = forecastRes.probabilities;
+          if (probs) {
+            const elProbText = document.getElementById('fcProbText');
+            if (elProbText) elProbText.textContent = `Tăng: ${probs.up}% | Đi ngang: ${probs.sideway}% | Giảm: ${probs.down}%`;
+            const elUp = document.getElementById('fcProbUp');
+            const elSide = document.getElementById('fcProbSide');
+            const elDown = document.getElementById('fcProbDown');
+            if (elUp) elUp.style.width = `${probs.up}%`;
+            if (elSide) elSide.style.width = `${probs.sideway}%`;
+            if (elDown) elDown.style.width = `${probs.down}%`;
+          }
+
+          // Historical Forecast Accuracy Track Record
+          const hist = forecastRes.historical_accuracy;
+          if (hist) {
+            const elHit = document.getElementById('fc_hist_hitrate');
+            const elUp = document.getElementById('fc_hist_up_acc');
+            const elDown = document.getElementById('fc_hist_down_acc');
+            const elMae = document.getElementById('fc_hist_mae');
+            const elMape = document.getElementById('fc_hist_mape');
+            if (elHit) elHit.textContent = `${hist.directional_hit_rate}%`;
+            if (elUp) elUp.textContent = `${hist.up_accuracy}%`;
+            if (elDown) elDown.textContent = `${hist.down_accuracy}%`;
+            if (elMae) elMae.textContent = `${hist.mae_points} điểm`;
+            if (elMape) elMape.textContent = `Độ lệch MAPE: ${hist.mape_pct}%`;
+
+            const tbodyHist = document.getElementById('fcHistoryTableBody');
+            const evals = hist.recent_evaluations || [];
+            if (tbodyHist && evals.length > 0) {
+              tbodyHist.innerHTML = evals.map(ev => {
+                const isCorrect = ev.is_correct;
+                const badge = isCorrect 
+                  ? '<span class="badge" style="background:rgba(16,185,129,0.15); color:#10b981; font-weight:700;">✅ ĐÚNG HƯỚNG</span>'
+                  : '<span class="badge" style="background:rgba(239,68,68,0.15); color:#ef4444; font-weight:700;">❌ SAI HƯỚNG</span>';
+                const actColor = ev.actual_change_pct >= 0 ? 'up' : 'down';
+                const prdColor = ev.predicted_direction === 'TĂNG' ? 'up' : 'down';
+                return `
+                  <tr>
+                    <td style="font-weight:600; color:#fff;">${ev.date}</td>
+                    <td style="font-weight:700;">${fmt(ev.actual_close)}</td>
+                    <td class="${actColor}" style="font-weight:700;">${ev.actual_change_pct >= 0 ? '+' : ''}${ev.actual_change_pct}%</td>
+                    <td style="color:var(--blue-accent); font-weight:700;">${fmt(ev.predicted_close)}</td>
+                    <td class="${prdColor}" style="font-weight:600;">${ev.predicted_direction}</td>
+                    <td style="font-weight:600; color:var(--vn-yellow);">${ev.error_points} pts</td>
+                    <td>${badge}</td>
+                  </tr>
+                `;
+              }).join('');
+            }
+          }
+        }
+
+      } catch (e) {}
+    }
+
+    function switchChartPeriod(p, btn) {
+      currentPeriod = p;
+      document.querySelectorAll('#tab-technical .card-title-row .btn').forEach(b => b.classList.remove('btn-primary'));
+      btn.classList.add('btn-primary');
+      loadMainTechnicalChart(p);
+    }
+
+    // 7. PAGE 6: PORTFOLIO & AI ADVISOR
+    async function loadPortfolio() {
+      try {
+        const [port, adv] = await Promise.all([
+          fetchApi('/api/portfolio'),
+          fetchApi('/api/portfolio/advisor')
+        ]);
+
+        const sum = port.summary;
+        document.getElementById('port_total_cost').textContent = `${fmtVol(sum.total_cost)} đ`;
+        document.getElementById('port_market_val').textContent = `${fmtVol(sum.total_market_value)} đ`;
+        
+        const pnlClass = sum.net_pnl_value >= 0 ? 'up' : 'down';
+        const sign = sum.net_pnl_value >= 0 ? '+' : '';
+        document.getElementById('port_net_pnl').innerHTML = `<span class="${pnlClass}">${sign}${fmtVol(sum.net_pnl_value)} đ</span>`;
+        document.getElementById('port_net_pnl_pct').innerHTML = `<span class="${pnlClass}">${sign}${fmt(sum.net_pnl_pct)}%</span>`;
+
+        // Advisor
+        document.getElementById('port_div_score').textContent = `${adv.diversification_score}/100`;
+        document.getElementById('port_risk_level').textContent = adv.risk_level;
+        document.getElementById('portfolioAdvisorAdvice').innerHTML = adv.recommendations.map(r => `• ${r}`).join('<br>');
+
+        // Table
+        const tbody = document.getElementById('portfolioTableBody');
+        const items = port.items || [];
+        if (items.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:25px; color:var(--text-muted);"><div style="font-size:14px; margin-bottom:6px;">📂 Danh mục hiện tại đang trống.</div><div style="font-size:11px;">Nhấn nút <strong>"➕ Thêm Cổ Phiếu"</strong> ở trên để bắt đầu theo dõi danh mục thực tế của bạn.</div></td></tr>';
+          if (portfolioChartInstance) {
+            portfolioChartInstance.destroy();
+            portfolioChartInstance = null;
+          }
+          return;
+        }
+
+        tbody.innerHTML = items.map(it => {
+          const itemPnlClass = it.pnl_value >= 0 ? 'up' : 'down';
+          return `
+            <tr>
+              <td style="font-weight:800; color:#fff; text-align:left;">${it.symbol}</td>
+              <td style="color:var(--text-dim); text-align:left;">${it.sector}</td>
+              <td>${fmtVol(it.shares)}</td>
+              <td>${fmt(it.buy_price)}</td>
+              <td style="font-weight:700;">${fmt(it.current_price)}</td>
+              <td>${fmtVol(it.market_value)}</td>
+              <td class="${itemPnlClass}" style="font-weight:700;">
+                ${it.pnl_value >= 0 ? '+' : ''}${fmtVol(it.pnl_value)} (${it.pnl_pct >= 0 ? '+' : ''}${fmt(it.pnl_pct)}%)
+              </td>
+              <td style="font-weight:700; color:var(--blue-accent);">${it.weight_pct}%</td>
+              <td><span class="badge-signal badge-accumulate">${it.signal}</span></td>
+              <td>
+                <button class="btn" style="padding:2px 6px; font-size:10px; color:var(--vn-red);" onclick="deletePortfolioItem(${it.id})">Xóa</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // Chart
+        const secAlloc = port.sector_allocation || [];
+        if (secAlloc.length > 0) {
+          const ctx = document.getElementById('portfolioChartCanvas').getContext('2d');
+          if (portfolioChartInstance) portfolioChartInstance.destroy();
+
+          portfolioChartInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+              labels: secAlloc.map(s => s.sector),
+              datasets: [{
+                data: secAlloc.map(s => s.value),
+                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4'],
+                borderWidth: 1,
+                borderColor: '#0e1626'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 10 } } } }
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
+    function openPortfolioModal() {
+      document.getElementById('addPortfolioModal').style.display = 'flex';
+    }
+
+    async function submitNewPortfolioPosition() {
+      const sym = document.getElementById('pf_sym').value.trim().toUpperCase();
+      const shares = parseInt(document.getElementById('pf_shares').value);
+      const buyPrice = parseFloat(document.getElementById('pf_price').value);
+      const notes = document.getElementById('pf_notes').value.trim();
+
+      if (!sym || isNaN(shares) || isNaN(buyPrice)) {
+        alert('Vui lòng nhập đầy đủ Mã CK, Số lượng và Giá vốn.');
+        return;
+      }
+
+      try {
+        await fetchApi('/api/portfolio/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ symbol: sym, shares: shares, buy_price: buyPrice, notes: notes })
+        });
+        closeModal('addPortfolioModal');
+        document.getElementById('pf_sym').value = '';
+        document.getElementById('pf_shares').value = '';
+        document.getElementById('pf_price').value = '';
+        loadPortfolio();
+      } catch (e) { alert(e.message); }
+    }
+
+    async function deletePortfolioItem(id) {
+      if (!confirm('Bạn có chắc muốn xóa vị thế này khỏi danh mục?')) return;
+      try {
+        await fetchApi(`/api/portfolio/${id}`, { method: 'DELETE' });
+        loadPortfolio();
+      } catch (e) { alert(e.message); }
+    }
+
+    // 8. PAGE 7: AI COPILOT INTERACTIVE CHAT & GEMINI API KEY MANAGEMENT
+    function initCopilotApiKey() {
+      const key = localStorage.getItem('gemini_api_key') || '';
+      const input = document.getElementById('userLlmApiKey');
+      if (input) input.value = key;
+      updateCopilotApiStatus(key);
+    }
+
+    function updateCopilotApiStatus(key) {
+      const dot = document.getElementById('copilotApiStatusDot');
+      const txt = document.getElementById('copilotApiStatusText');
+      if (!dot || !txt) return;
+      if (key && key.trim()) {
+        dot.style.background = '#10b981';
+        dot.style.boxShadow = '0 0 8px #10b981';
+        txt.innerHTML = '<strong style="color:#10b981;">🟢 Đã kết nối Google Gemini AI</strong> (Mô hình trực tuyến)';
+      } else {
+        dot.style.background = '#94a3b8';
+        dot.style.boxShadow = 'none';
+        txt.innerHTML = '<span style="color:#94a3b8;">⚪ Quant Engine Nội Bộ</span> (Chưa nhập API Key)';
+      }
+    }
+
+    function saveUserApiKey() {
+      const input = document.getElementById('userLlmApiKey');
+      const key = input ? input.value.trim() : '';
+      if (!key) {
+        alert('Vui lòng dán mã API Key Google Gemini (bắt đầu bằng AIzaSy...) vào ô trống!');
+        return;
+      }
+      localStorage.setItem('gemini_api_key', key);
+      updateCopilotApiStatus(key);
+      alert('✅ Đã lưu Google Gemini API Key thành công! Giờ đây Chuyên Gia AI sẽ phân tích trực tiếp bằng Gemini.');
+    }
+
+    function clearUserApiKey() {
+      if (!confirm('Bạn có chắc muốn xóa API Key đã lưu?')) return;
+      localStorage.removeItem('gemini_api_key');
+      const input = document.getElementById('userLlmApiKey');
+      if (input) input.value = '';
+      updateCopilotApiStatus('');
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('userLlmApiKey');
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    async function sendCopilotQuery() {
+      const input = document.getElementById('copilotInput');
+      const q = input.value.trim();
+      if (!q) return;
+
+      const chatBox = document.getElementById('copilotChatBox');
+      const apiKey = localStorage.getItem('gemini_api_key') || document.getElementById('userLlmApiKey')?.value?.trim() || '';
+
+      chatBox.innerHTML += `
+        <div class="chat-msg chat-msg-user">👤 <strong>Bạn:</strong> ${q}</div>
+        <div class="chat-msg chat-msg-ai" id="copilotThinking">🤖 Đang phân tích dữ liệu kỹ thuật, dòng tiền và cơ bản...</div>
+      `;
+      input.value = '';
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      try {
+        const res = await fetchApi('/api/ai-copilot', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: q, api_key: apiKey, provider: 'gemini' })
+        });
+
+        const thinking = document.getElementById('copilotThinking');
+        if (thinking) thinking.remove();
+
+        const badgeHtml = res.has_llm 
+          ? `<span class="badge" style="background:rgba(16,185,129,0.15); color:#10b981; font-size:10px; margin-bottom:6px; display:inline-block;">✨ ${res.provider || 'Google Gemini'}</span><br>`
+          : `<span class="badge" style="background:rgba(59,130,246,0.15); color:#60a5fa; font-size:10px; margin-bottom:6px; display:inline-block;">⚡ Quantitative Engine</span><br>`;
+
+        chatBox.innerHTML += `
+          <div class="chat-msg chat-msg-ai">
+            ${badgeHtml}
+            ${res.answer.replace(/\n/g, '<br>')}
+          </div>
+        `;
+        chatBox.scrollTop = chatBox.scrollHeight;
+      } catch (e) {
+        const thinking = document.getElementById('copilotThinking');
+        if (thinking) thinking.textContent = `Lỗi: ${e.message}`;
+      }
+    }
+
+    function askCopilotSample(sampleText) {
+      document.getElementById('copilotInput').value = sampleText;
+      sendCopilotQuery();
+    }
+
+    // 9. PAGE 8: TRACK RECORD & BACKTESTING
+    async function loadTrackRecord() {
+      try {
+        const tr = await fetchApi('/api/signals/history');
+        document.getElementById('tr_winrate').textContent = tr.win_rate != null ? `${tr.win_rate}%` : 'Chưa có';
+        document.getElementById('tr_profit_factor').textContent = tr.profit_factor != null ? tr.profit_factor : 'Chưa có';
+        document.getElementById('tr_avg_return').textContent = tr.avg_return_per_trade != null ? `${tr.avg_return_per_trade >= 0 ? '+' : ''}${tr.avg_return_per_trade}%` : 'Chưa có';
+        document.getElementById('tr_max_dd').textContent = tr.max_drawdown_pct != null ? `${tr.max_drawdown_pct}%` : 'Chưa có';
+
+        const tbody = document.getElementById('signalsHistoryBody');
+        const trades = tr.trades || [];
+        if (trades.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:25px; color:var(--text-muted);">
+            <div style="font-size:14px; margin-bottom:6px; color:#f1f5f9;">📊 Cơ sở dữ liệu tín hiệu trực tiếp chưa có lệnh đóng nào.</div>
+            <div style="font-size:11px; max-width:650px; margin:0 auto; line-height:1.5;">Hệ thống cam kết minh bạch 100%, không chèn giao dịch ảo (No synthetic trades). Khi có vị thế phát sinh trong phiên thực tế chạm ngưỡng chốt lời hoặc cắt lỗ, lịch sử sẽ tự động được ghi nhận tại đây. Quý nhà đầu tư có thể sử dụng công cụ <strong>Backtesting Định Lượng</strong> bên dưới để kiểm thử tính hiệu quả trên dữ liệu quá khứ.</div>
+          </td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = trades.map(t => `
+          <tr>
+            <td style="font-weight:800; color:#fff; text-align:left;">${t.symbol}</td>
+            <td><span class="badge-signal badge-buy-strong">${t.signal_type}</span></td>
+            <td>${t.signal_date}</td>
+            <td>${fmt(t.entry_price)}</td>
+            <td>${t.exit_date || '—'}</td>
+            <td>${fmt(t.exit_price)}</td>
+            <td class="${t.pnl_pct >= 0 ? 'up' : 'down'}" style="font-weight:700;">
+              ${t.pnl_pct >= 0 ? '+' : ''}${fmt(t.pnl_pct)}%
+            </td>
+            <td>${t.holding_days} phiên</td>
+            <td>${t.status}</td>
+            <td style="text-align:left; color:#cbd5e1; font-size:11px;">${t.notes}</td>
+          </tr>
+        `).join('');
+      } catch (e) {}
+    }
+
+    async function executeBacktest() {
+      const strat = document.getElementById('btStrategy').value;
+      const sym = document.getElementById('btSymbol').value.trim().toUpperCase() || 'VNINDEX';
+      const period = document.getElementById('btPeriod').value;
+
+      try {
+        const res = await fetchApi(`/api/backtest?strategy=${strat}&symbol=${sym}&period=${period}`);
+        
+        // Render metrics
+        document.getElementById('backtestMetricsRow').innerHTML = `
+          <div>📈 <strong>Tổng Lợi Nhuận:</strong> <span class="${res.total_return_pct >= 0 ? 'up' : 'down'}">${res.total_return_pct >= 0 ? '+' : ''}${res.total_return_pct}%</span></div>
+          <div>🎯 <strong>VN-Index (Buy & Hold):</strong> <span>${res.benchmark_return_pct}%</span></div>
+          <div>⚡ <strong>Alpha Vượt Trội:</strong> <span class="${res.alpha_vs_benchmark >= 0 ? 'up' : 'down'}">${res.alpha_vs_benchmark >= 0 ? '+' : ''}${res.alpha_vs_benchmark}%</span></div>
+          <div>🏆 <strong>Tỷ Lệ Thắng:</strong> <span>${res.win_rate}%</span> (${res.total_trades} lệnh)</div>
+          <div>🎯 <strong>Kỳ Vọng (Expectancy):</strong> <span class="${res.expectancy >= 0 ? 'up' : 'down'}">${res.expectancy >= 0 ? '+' : ''}${res.expectancy}%/lệnh</span></div>
+          <div>🛡️ <strong>Max Drawdown:</strong> <span class="down">${res.max_drawdown_pct}%</span></div>
+          <div>⚖️ <strong>Profit Factor:</strong> <span>${res.profit_factor}</span></div>
+          <div>🔬 <strong>In-Sample (Train 60%):</strong> <span class="${res.in_sample_return_pct >= 0 ? 'up' : 'down'}">${res.in_sample_return_pct >= 0 ? '+' : ''}${res.in_sample_return_pct}%</span> (WR: ${res.in_sample_metrics?.win_rate ?? '—'}%)</div>
+          <div>🧪 <strong>Out-of-Sample (Test 40%):</strong> <span class="${res.out_of_sample_return_pct >= 0 ? 'up' : 'down'}">${res.out_of_sample_return_pct >= 0 ? '+' : ''}${res.out_of_sample_return_pct}%</span> (WR: ${res.out_of_sample_metrics?.oos_win_rate ?? '—'}%)</div>
+          <div style="width:100%; color:var(--text-dim); font-size:11px; margin-top:4px;">* Walk-Forward Backtesting khớp lệnh tại giá Mở Cửa phiên T+1 (Zero Look-Ahead Bias). Chi phí 0.35%/vòng (phí giao dịch 2 chiều + thuế + trượt giá).</div>
+        `;
+
+        // Render Equity Chart
+        const curve = res.equity_curve || [];
+        if (curve.length > 0) {
+          const ctx = document.getElementById('backtestChartCanvas').getContext('2d');
+          if (backtestChartInstance) backtestChartInstance.destroy();
+
+          backtestChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: curve.map(c => c.time),
+              datasets: [{
+                label: 'Tăng Trưởng Vốn (Equity Curve)',
+                data: curve.map(c => c.equity),
+                borderColor: '#3b82f6',
+                borderWidth: 2,
+                pointRadius: 0,
+                fill: false
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b', maxTicksLimit: 6 } },
+                y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b' } }
+              }
+            }
+          });
+        }
+      } catch (e) { alert(e.message); }
+    }
+
+    // 10. PAGE 9: ALERTS & AI NEWS
+    async function loadAlertsList() {
+      try {
+        const res = await fetchApi('/api/alerts');
+        const container = document.getElementById('alertsListContainer');
+        const alerts = res.alerts || [];
+
+        if (alerts.length === 0) {
+          container.innerHTML = '<div style="font-size:11px; color:var(--text-dim);">Chưa có quy tắc cảnh báo nào được kích hoạt.</div>';
+          return;
+        }
+
+        container.innerHTML = alerts.map(a => `
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#060a14; padding:8px 10px; border-radius:6px; border:1px solid var(--border-subtle);">
+            <div>
+              <span style="font-weight:800; color:#fff;">${a.symbol}</span>
+              <span style="font-size:11px; color:var(--text-muted); margin-left:6px;">${a.note}</span>
+            </div>
+            <button class="btn" style="padding:2px 6px; font-size:10px; color:var(--vn-red);" onclick="deleteAlertRule(${a.id})">Xóa</button>
+          </div>
+        `).join('');
+      } catch (e) {}
+    }
+
+    async function createNewAlert() {
+      const sym = document.getElementById('alertSym').value.trim().toUpperCase();
+      const type = document.getElementById('alertType').value;
+      const val = parseFloat(document.getElementById('alertVal').value) || 0.0;
+      const note = document.getElementById('alertNote').value.trim();
+
+      if (!sym) { alert('Vui lòng nhập mã cổ phiếu.'); return; }
+
+      try {
+        await fetchApi('/api/alerts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ symbol: sym, alert_type: type, target_value: val, note: note })
+        });
+        document.getElementById('alertSym').value = '';
+        document.getElementById('alertVal').value = '';
+        document.getElementById('alertNote').value = '';
+        loadAlertsList();
+      } catch (e) { alert(e.message); }
+    }
+
+    async function deleteAlertRule(id) {
+      try {
+        await fetchApi(`/api/alerts/${id}`, { method: 'DELETE' });
+        loadAlertsList();
+      } catch (e) {}
+    }
+
+    async function checkActiveAlerts() {
+      try {
+        const res = await fetchApi('/api/alerts/check', { method: 'POST' });
+        const triggered = res.triggered || [];
+        if (triggered.length === 0) {
+          alert(`✅ Đã quét ${res.total_checked} quy tắc cảnh báo: Hiện tại chưa có mã nào vi phạm ngưỡng cảnh báo.`);
+        } else {
+          const lines = triggered.map(t => `• [${t.symbol}] ${t.message} (Hiện tại: ${t.current_value})`).join('\n');
+          alert(`⚠️ CÓ ${triggered.length} CẢNH BÁO ĐÃ ĐẠT ĐIỀU KIỆN:\n\n${lines}`);
+        }
+      } catch (e) {
+        alert('Lỗi kiểm tra cảnh báo: ' + e.message);
+      }
+    }
+
+    let allAiNewsItems = [];
+    let currentNewsFilter = 'ALL';
+
+    function filterNewsBySentiment(type, btn) {
+      currentNewsFilter = type;
+      document.querySelectorAll('#tab-news .card-title-row .btn-sm').forEach(b => {
+        b.classList.remove('btn-primary');
+      });
+      if (btn) btn.classList.add('btn-primary');
+      renderAiNewsList();
+    }
+
+    function renderAiNewsList() {
+      const container = document.getElementById('aiNewsContainer');
+      if (!container) return;
+
+      let filtered = allAiNewsItems;
+      if (currentNewsFilter === 'POS') {
+        filtered = allAiNewsItems.filter(it => it.sentiment && (it.sentiment.includes('TỐT') || it.sentiment.includes('TÍCH CỰC')));
+      } else if (currentNewsFilter === 'NEG') {
+        filtered = allAiNewsItems.filter(it => it.sentiment && (it.sentiment.includes('XẤU') || it.sentiment.includes('TIÊU CỰC')));
+      } else if (currentNewsFilter === 'NEU') {
+        filtered = allAiNewsItems.filter(it => it.sentiment && (it.sentiment.includes('TRUNG TÍNH') || it.sentiment.includes('TRUNG LẬP')));
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="padding:25px; text-align:center; color:var(--text-muted);">Không có bản tin nào trong phân loại này.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(it => {
+        let sentClass = 'badge-watch';
+        if (it.sentiment.includes('TỐT') || it.sentiment.includes('TÍCH CỰC')) {
+          sentClass = 'badge-buy-strong';
+        } else if (it.sentiment.includes('XẤU') || it.sentiment.includes('TIÊU CỰC')) {
+          sentClass = 'badge-signal down';
+        }
+
+        const tickersHtml = (it.matched_tickers || []).map(sym => `
+          <span onclick="openStockDetailModal('${sym}')" style="cursor:pointer; background:rgba(59,130,246,0.15); color:#60a5fa; border:1px solid rgba(59,130,246,0.3); padding:2px 7px; border-radius:4px; font-weight:700; font-size:11px;" title="Xem chi tiết ${sym}">
+            ${sym}
+          </span>
+        `).join(' ');
+
+        return `
+          <div style="background:#090e1a; padding:14px 16px; border-radius:10px; border:1px solid var(--border-subtle); transition:border-color 0.2s;" onmouseenter="this.style.borderColor='rgba(59,130,246,0.4)'" onmouseleave="this.style.borderColor='var(--border-subtle)'">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:6px;">
+              <a href="${it.link}" target="_blank" rel="noopener" style="color:#f8fafc; text-decoration:none; font-weight:700; font-size:13.5px; line-height:1.45; flex:1;">
+                ${it.title}
+              </a>
+              <span class="badge-signal ${sentClass}" style="white-space:nowrap; font-size:11px;">${it.sentiment}</span>
+            </div>
+            
+            <p style="font-size:12px; color:#cbd5e1; line-height:1.55; margin:0 0 8px 0;">
+              ${it.summary || ''}
+            </p>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:11.5px; color:var(--text-dim); padding-top:6px; border-top:1px solid rgba(255,255,255,0.05);">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span>📰 ${it.source}</span>
+                <span>⏱️ ${it.pubDate}</span>
+                <span style="color:#60a5fa;">🎯 ${it.impact_horizon}</span>
+              </div>
+              ${tickersHtml ? `<div style="display:flex; align-items:center; gap:5px;"><span>Cổ phiếu:</span> ${tickersHtml}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadAiNews(refresh = false) {
+      try {
+        const container = document.getElementById('aiNewsContainer');
+        if (container) container.innerHTML = '<div style="padding:25px; text-align:center; color:var(--text-muted);">Đang tải và cập nhật tin tức tài chính NLP...</div>';
+
+        const res = await fetchApi(`/api/news/ai?refresh=${refresh}`);
+        if (!res) return;
+
+        allAiNewsItems = res.items || [];
+
+        // Daily NLP Synthesis
+        const syn = res.daily_synthesis;
+        if (syn) {
+          const elBadge = document.getElementById('newsOverallBadge');
+          if (elBadge) {
+            elBadge.textContent = syn.overall_sentiment;
+            elBadge.className = `badge-signal ${syn.overall_badge}`;
+          }
+
+          const elTotal = document.getElementById('nlp_total_news');
+          const elPos = document.getElementById('nlp_pos_news');
+          const elPosPct = document.getElementById('nlp_pos_pct');
+          const elNeg = document.getElementById('nlp_neg_news');
+          const elNegPct = document.getElementById('nlp_neg_pct');
+          const elScore = document.getElementById('nlp_sentiment_score');
+          const elNeuPct = document.getElementById('nlp_neu_pct');
+
+          if (elTotal) elTotal.textContent = `${syn.total_news} tin`;
+          if (elPos) elPos.textContent = `${syn.positive_count} tin`;
+          if (elPosPct) elPosPct.textContent = `Tỉ lệ: ${syn.positive_pct}%`;
+          if (elNeg) elNeg.textContent = `${syn.negative_count} tin`;
+          if (elNegPct) elNegPct.textContent = `Tỉ lệ: ${syn.negative_pct}%`;
+          if (elScore) elScore.textContent = `${syn.sentiment_index}/100`;
+          if (elNeuPct) elNeuPct.textContent = `Tin trung tính: ${syn.neutral_pct}%`;
+
+          const elDist = document.getElementById('nlpDistText');
+          if (elDist) elDist.textContent = `Tốt: ${syn.positive_pct}% | Trung tính: ${syn.neutral_pct}% | Xấu: ${syn.negative_pct}%`;
+
+          const bPos = document.getElementById('nlpBarPos');
+          const bNeu = document.getElementById('nlpBarNeu');
+          const bNeg = document.getElementById('nlpBarNeg');
+          if (bPos) bPos.style.width = `${syn.positive_pct}%`;
+          if (bNeu) bNeu.style.width = `${syn.neutral_pct}%`;
+          if (bNeg) bNeg.style.width = `${syn.negative_pct}%`;
+
+          const elSummary = document.getElementById('nlpExecutiveSummary');
+          if (elSummary) elSummary.textContent = syn.executive_summary;
+
+          // Hot tickers
+          const hotList = document.getElementById('nlpHotTickersList');
+          if (hotList && syn.hot_tickers) {
+            hotList.innerHTML = syn.hot_tickers.map(tk => `
+              <span onclick="openStockDetailModal('${tk.symbol}')" style="cursor:pointer; background:rgba(30,41,59,0.8); border:1px solid rgba(59,130,246,0.3); padding:2px 8px; border-radius:12px; font-size:11.5px; color:#fff;" title="${tk.symbol}: ${tk.mentions} lần nhắc (${tk.pos} tốt, ${tk.neg} xấu)">
+                <strong>${tk.symbol}</strong> <span style="color:#60a5fa;">(${tk.mentions})</span>
+              </span>
+            `).join('');
+          }
+        }
+
+        renderAiNewsList();
+      } catch (e) {
+        console.error('loadAiNews error:', e);
+      }
+    }
+
+    // 11. PAGE 10: WATCHLIST
+    async function loadWatchlist() {
+      try {
+        const res = await fetchApi('/api/watchlist');
+        const tbody = document.getElementById('watchlistTableBody');
+        const items = res.watchlist || [];
+
+        if (items.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; padding:20px;">Watchlist trống. Nhập mã phía trên để thêm.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = items.map(s => `
+          <tr onclick="openStockDetailModal('${s.symbol}')" style="cursor:pointer;">
+            <td style="font-weight:800; color:#fff; text-align:left;">${s.symbol}</td>
+            <td style="color:var(--text-dim); text-align:left;">${s.sector}</td>
+            <td style="text-align:center;">${s.exchange}</td>
+            <td style="font-weight:700;">${fmt(s.close)}</td>
+            <td class="${s.change_day_pct >= 0 ? 'up' : 'down'}">${s.change_day_pct >= 0 ? '+' : ''}${fmt(s.change_day_pct)}%</td>
+            <td><span class="badge-signal ${s.signal === 'MUA MẠNH' ? 'badge-buy-strong' : (s.signal === 'MUA TÍCH LŨY' ? 'badge-accumulate' : 'badge-watch')}">${s.signal}</span></td>
+            <td style="font-weight:700; color:var(--vn-green);">${s.score}</td>
+            <td>${s.rsi != null ? s.rsi : '—'}</td>
+            <td>${s.fundamental?.pe != null ? s.fundamental.pe + 'x' : 'N/A'}</td>
+            <td class="up">${s.fundamental?.roe != null ? s.fundamental.roe + '%' : 'N/A'}</td>
+            <td style="font-size:11px;">${s.order_flow?.signal || 'N/A'}</td>
+            <td style="color:var(--blue-accent);">${fmt(s.entry_low)} – ${fmt(s.entry_high)}</td>
+            <td class="up">${fmt(s.take_profit_1)}</td>
+            <td>
+              <button class="btn" style="padding:2px 6px; font-size:10px; color:var(--vn-red);" onclick="event.stopPropagation(); removeTickerFromWatchlist('${s.symbol}')">Xóa</button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {}
+    }
+
+    async function addTickerToWatchlist() {
+      const sym = document.getElementById('watchlistAddInput').value.trim().toUpperCase();
+      if (!sym) return;
+      try {
+        await fetchApi(`/api/watchlist/${sym}`, { method: 'POST' });
+        document.getElementById('watchlistAddInput').value = '';
+        loadWatchlist();
+      } catch (e) { alert(e.message); }
+    }
+
+    async function removeTickerFromWatchlist(sym) {
+      try {
+        await fetchApi(`/api/watchlist/${sym}`, { method: 'DELETE' });
+        loadWatchlist();
+      } catch (e) {}
+    }
+
+    // 12. STOCK DETAIL & TRADING CHART ENGINE (SSI iBoard Style)
+    let modalStockChartInstance = null;
+    let currentModalSymbol = '';
+    let currentModalPeriod = '6M';
+    let currentModalPrice = 0;
+
+    function renderModalStockChart(curve, symbol) {
+      const canvas = document.getElementById('modalStockChartCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (modalStockChartInstance) {
+        modalStockChartInstance.destroy();
+        modalStockChartInstance = null;
+      }
+
+      if (!curve || curve.length === 0) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      const labels = curve.map(c => String(c.time).slice(0, 10));
+      const closes = curve.map(c => c.close);
+      const volumes = curve.map(c => c.volume || 0);
+      const maxVol = Math.max(...volumes, 1);
+
+      // Compute Moving Averages MA20 and MA50
+      const ma20 = curve.map((_, i) => {
+        if (i < 19) return null;
+        const slice = closes.slice(i - 19, i + 1);
+        return +(slice.reduce((a, b) => a + b, 0) / 20).toFixed(2);
+      });
+      const ma50 = curve.map((_, i) => {
+        if (i < 49) return null;
+        const slice = closes.slice(i - 49, i + 1);
+        return +(slice.reduce((a, b) => a + b, 0) / 50).toFixed(2);
+      });
+
+      // Volume bar colors (green if close >= prev close, red if close < prev close)
+      const volColors = curve.map((c, i) => {
+        const prevClose = i > 0 ? curve[i - 1].close : c.open;
+        return c.close >= prevClose ? 'rgba(16, 185, 129, 0.55)' : 'rgba(239, 68, 68, 0.55)';
+      });
+
+      const lastClose = closes[closes.length - 1];
+      const firstClose = closes[0];
+      const isUpTrend = lastClose >= firstClose;
+      const primaryColor = isUpTrend ? '#10b981' : '#ef4444';
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 320);
+      grad.addColorStop(0, isUpTrend ? 'rgba(16, 185, 129, 0.22)' : 'rgba(239, 68, 68, 0.22)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0.0)');
+
+      modalStockChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              type: 'line',
+              label: `${symbol} Giá Đóng Cửa`,
+              data: closes,
+              borderColor: primaryColor,
+              backgroundColor: grad,
+              borderWidth: 2,
+              fill: true,
+              pointRadius: 0,
+              pointHoverRadius: 4,
+              pointHoverBackgroundColor: '#fff',
+              tension: 0.1,
+              yAxisID: 'yPrice'
+            },
+            {
+              type: 'line',
+              label: 'MA20',
+              data: ma20,
+              borderColor: '#f59e0b',
+              borderWidth: 1.5,
+              borderDash: [3, 3],
+              pointRadius: 0,
+              fill: false,
+              tension: 0.1,
+              yAxisID: 'yPrice'
+            },
+            {
+              type: 'line',
+              label: 'MA50',
+              data: ma50,
+              borderColor: '#3b82f6',
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false,
+              tension: 0.1,
+              yAxisID: 'yPrice'
+            },
+            {
+              type: 'bar',
+              label: 'Khối Lượng',
+              data: volumes,
+              backgroundColor: volColors,
+              yAxisID: 'yVolume',
+              barPercentage: 0.7
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: true,
+              backgroundColor: '#0c1220',
+              borderColor: '#1e293b',
+              borderWidth: 1,
+              titleColor: '#fff',
+              bodyColor: '#cbd5e1',
+              callbacks: {
+                title: function(items) {
+                  const idx = items[0].dataIndex;
+                  const item = curve[idx];
+                  if (item) {
+                    const ohlcText = `Phiên ${item.time} | Mở: ${fmt(item.open)} | Cao: ${fmt(item.high)} | Thấp: ${fmt(item.low)} | Đóng: ${fmt(item.close)} | KL: ${fmtVol(item.volume)}`;
+                    const hoverEl = document.getElementById('modalChartOhlcHover');
+                    if (hoverEl) hoverEl.textContent = ohlcText;
+                  }
+                  return `Ngày: ${items[0].label}`;
+                },
+                label: function(item) {
+                  if (item.dataset.yAxisID === 'yVolume') {
+                    return `Khối Lượng: ${fmtVol(item.raw)} CP`;
+                  }
+                  return `${item.dataset.label}: ${fmt(item.raw)} đ`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(255, 255, 255, 0.03)' },
+              ticks: { color: '#64748b', maxTicksLimit: 7 }
+            },
+            yPrice: {
+              position: 'right',
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: {
+                color: '#94a3b8',
+                callback: v => fmt(v)
+              }
+            },
+            yVolume: {
+              position: 'left',
+              display: false,
+              min: 0,
+              max: maxVol * 4.0
+            }
+          }
+        }
+      });
+    }
+
+    async function changeModalChartPeriod(period, btn) {
+      currentModalPeriod = period;
+      document.querySelectorAll('#modalChartTimeframeBtns .btn').forEach(b => b.classList.remove('btn-primary'));
+      if (btn) btn.classList.add('btn-primary');
+
+      try {
+        const histRes = await fetchApi(`/api/market/history?symbol=${currentModalSymbol}&period=${period}`);
+        renderModalStockChart(histRes.data || [], currentModalSymbol);
+      } catch (e) {
+        console.warn('Lỗi tải nến modal:', e);
+      }
+    }
+
+    function addCurrentModalToWatchlist() {
+      if (!currentModalSymbol) return;
+      fetchApi(`/api/watchlist/${currentModalSymbol}`, { method: 'POST' })
+        .then(() => {
+          alert(`Đã thêm mã [${currentModalSymbol}] vào Watchlist theo dõi.`);
+          loadWatchlist();
+        })
+        .catch(err => alert(err.message));
+    }
+
+    function addCurrentModalToPortfolio() {
+      if (!currentModalSymbol) return;
+      document.getElementById('pf_sym').value = currentModalSymbol;
+      document.getElementById('pf_price').value = currentModalPrice || '';
+      document.getElementById('addPortfolioModal').style.display = 'flex';
+    }
+
+    async function openStockDetailModal(sym) {
+      currentModalSymbol = sym;
+      currentModalPeriod = '6M';
+      document.getElementById('stockDetailModal').style.display = 'flex';
+      
+      // Default to Tab 0 (Chart)
+      switchModalTab('mTabChart', document.getElementById('mTabBtnChart'));
+      document.querySelectorAll('#modalChartTimeframeBtns .btn').forEach(b => {
+        b.classList.remove('btn-primary');
+        if (b.textContent.trim() === '6T') b.classList.add('btn-primary');
+      });
+
+      // Clear placeholders
+      document.getElementById('modalStockSym').textContent = sym;
+      document.getElementById('modalStockCompany').textContent = 'Đang tải dữ liệu từ Yahoo Finance...';
+      document.getElementById('modalStockSector').textContent = '—';
+      document.getElementById('modalStockSignal').textContent = '...';
+      document.getElementById('modalStockPrice').textContent = '— đ';
+      document.getElementById('modalStockChange').textContent = '—%';
+      document.getElementById('modalChartOhlcHover').textContent = 'Di chuột trên biểu đồ để xem chi tiết OHLCV từng phiên';
+
+      try {
+        const [detail, histRes] = await Promise.all([
+          fetchApi(`/api/stocks/${sym}/detail`),
+          fetchApi(`/api/market/history?symbol=${sym}&period=${currentModalPeriod}`)
+        ]);
+
+        const s = detail.stock;
+        const fund = s.fundamental;
+        currentModalPrice = s.close;
+
+        // 1. Header Bar
+        document.getElementById('modalStockSym').textContent = s.symbol;
+        document.getElementById('modalStockExchangeBadge').textContent = s.exchange || 'HOSE';
+        document.getElementById('modalStockCompany').textContent = s.company_name || ('Công ty Cổ phần ' + s.symbol);
+        document.getElementById('modalStockSector').textContent = s.sector || 'Khác';
+        document.getElementById('modalStockSignal').textContent = s.signal;
+        document.getElementById('modalStockSignal').className = `badge-signal ${s.signal === 'MUA MẠNH' ? 'badge-buy-strong' : (s.signal === 'MUA TÍCH LŨY' ? 'badge-accumulate' : 'badge-watch')}`;
+        
+        // Price color
+        let priceColor = s.change_day_pct > 0 ? 'var(--vn-green)' : (s.change_day_pct < 0 ? 'var(--vn-red)' : 'var(--vn-yellow)');
+        if (s.status_tag === 'CEILING') priceColor = '#d946ef';
+        else if (s.status_tag === 'FLOOR') priceColor = '#06b6d4';
+        
+        const priceEl = document.getElementById('modalStockPrice');
+        priceEl.textContent = `${fmt(s.close)} đ`;
+        priceEl.style.color = priceColor;
+
+        const chgEl = document.getElementById('modalStockChange');
+        chgEl.textContent = `${s.change_day_pct >= 0 ? '+' : ''}${fmt(s.change_day_pct)}%`;
+        chgEl.className = s.change_day_pct >= 0 ? 'up' : 'down';
+
+        // 2. Session Trading Stats Bar
+        document.getElementById('modalStockCeil').textContent = `${fmt(s.ceil_price || (s.close * 1.07))} đ`;
+        document.getElementById('modalStockFloor').textContent = `${fmt(s.floor_price || (s.close * 0.93))} đ`;
+        document.getElementById('modalStockRef').textContent = `${fmt(s.ref_price || s.close)} đ`;
+        document.getElementById('modalStockOpen').textContent = `${fmt(s.open)} đ`;
+        document.getElementById('modalStockLowHigh').textContent = `${fmt(s.low)} / ${fmt(s.high)}`;
+        document.getElementById('modalStockVol').textContent = fmtVol(s.volume);
+        document.getElementById('modalStockTurnover').textContent = `${fmt(s.turnover_billion, 1)} tỷ`;
+
+        // 3. Render Chart
+        renderModalStockChart(histRes.data || [], s.symbol);
+
+        // 4. Side Panel in Tab 0
+        document.getElementById('m_panel_signal').textContent = s.signal;
+        document.getElementById('m_panel_signal').className = `badge-signal ${s.signal === 'MUA MẠNH' ? 'badge-buy-strong' : (s.signal === 'MUA TÍCH LŨY' ? 'badge-accumulate' : 'badge-watch')}`;
+        document.getElementById('m_panel_score').textContent = `${s.score}/100`;
+        const topRationale = (s.reasons && s.reasons.length > 0) ? s.reasons[0] : 'Động lượng kỹ thuật và khối lượng ủng hộ xu hướng.';
+        document.getElementById('m_panel_rationale').textContent = topRationale;
+
+        document.getElementById('m_panel_entry').textContent = `${fmt(s.entry_low)} – ${fmt(s.entry_high)}`;
+        document.getElementById('m_panel_stoploss').textContent = fmt(s.stop_loss);
+        document.getElementById('m_panel_tp1').textContent = fmt(s.take_profit_1);
+        document.getElementById('m_panel_tp2').textContent = fmt(s.take_profit_2);
+        document.getElementById('m_panel_rr').textContent = `${s.risk_reward}x`;
+
+        document.getElementById('m_panel_rsi').textContent = s.rsi != null ? s.rsi : '—';
+        document.getElementById('m_panel_macd').textContent = s.macd != null ? s.macd : '—';
+        const clvVal = (s.order_flow && s.order_flow.clv != null) ? s.order_flow.clv : 0;
+        document.getElementById('m_panel_clv').textContent = `${clvVal >= 0 ? '+' : ''}${clvVal}`;
+        document.getElementById('m_panel_alpha').textContent = `${s.alpha_20d >= 0 ? '+' : ''}${fmt(s.alpha_20d, 1)}%`;
+
+        // 5. In-depth Tabs
+        document.getElementById('m_rsi').textContent = s.rsi != null ? s.rsi : '—';
+        document.getElementById('m_macd').textContent = s.macd != null ? s.macd : '—';
+        document.getElementById('m_ema20').textContent = fmt(s.ema20);
+        document.getElementById('m_orderflow').textContent = `${s.order_flow?.signal || 'N/A'} (CLV: ${clvVal >= 0 ? '+' : ''}${clvVal})`;
+
+        const fibo = s.fibonacci || {};
+        document.getElementById('m_fibo').innerHTML = `
+          <span>Fibo 23.6%: <strong>${fmt(fibo.fib_236)}</strong></span>
+          <span>Fibo 38.2%: <strong>${fmt(fibo.fib_382)}</strong></span>
+          <span>Fibo 50.0%: <strong>${fmt(fibo.fib_500)}</strong></span>
+          <span>Fibo 61.8%: <strong>${fmt(fibo.fib_618)}</strong></span>
+        `;
+
+        document.getElementById('m_pe').textContent = (fund && fund.pe != null) ? `${fund.pe}x` : 'N/A';
+        document.getElementById('m_pb').textContent = (fund && fund.pb != null) ? `${fund.pb}x` : 'N/A';
+        document.getElementById('m_roe').textContent = (fund && fund.roe != null) ? `${fund.roe}%` : 'N/A';
+        document.getElementById('m_fscore').textContent = (fund && fund.f_score != null) ? `${fund.f_score}/9` : 'N/A (Cần BCTC)';
+        document.getElementById('m_zscore').textContent = (fund && fund.z_score != null) ? `${fund.z_score} (${fund.financial_health})` : 'N/A (Cần BCTC 3 năm)';
+        document.getElementById('m_market_cap').textContent = (fund && fund.market_cap_billion != null) ? `${fmt(fund.market_cap_billion, 0)} tỷ` : 'N/A';
+
+        document.getElementById('m_entry').textContent = `${fmt(s.entry_low)} – ${fmt(s.entry_high)}`;
+        document.getElementById('m_stoploss').textContent = fmt(s.stop_loss);
+        document.getElementById('m_tp1').textContent = fmt(s.take_profit_1);
+        document.getElementById('m_tp2').textContent = fmt(s.take_profit_2);
+        document.getElementById('m_rr').textContent = s.risk_reward;
+
+        document.getElementById('m_rules').innerHTML = `
+          <li><strong>Vùng mua gom:</strong> ${detail.trading_rules.entry_rule}</li>
+          <li><strong>Cắt lỗ kỷ luật:</strong> ${detail.trading_rules.stop_loss_rule}</li>
+          <li><strong>Chốt lời mục tiêu:</strong> ${detail.trading_rules.take_profit_rule}</li>
+          <li><strong>Quy mô lệnh:</strong> ${detail.trading_rules.position_sizing}</li>
+        `;
+
+        const peers = detail.peer_comparison || [];
+        document.getElementById('m_peers_body').innerHTML = peers.map(p => `
+          <tr onclick="openStockDetailModal('${p.symbol}')" style="cursor:pointer;">
+            <td style="font-weight:700; color:#fff; text-align:left;">${p.symbol}</td>
+            <td>${fmt(p.close)}</td>
+            <td class="${p.change_pct >= 0 ? 'up' : 'down'}">${p.change_pct >= 0 ? '+' : ''}${fmt(p.change_pct)}%</td>
+            <td class="up">${p.score}</td>
+            <td>${p.pe != null ? p.pe + 'x' : 'N/A'}</td>
+            <td>${p.roe != null ? p.roe + '%' : 'N/A'}</td>
+            <td>${p.f_score != null ? p.f_score + '/9' : 'N/A'}</td>
+          </tr>
+        `).join('');
+
+      } catch (e) {
+        document.getElementById('modalStockCompany').textContent = `Lỗi tải chi tiết: ${e.message}`;
+      }
+    }
+
+    function switchModalTab(tabId, btn) {
+      document.querySelectorAll('.modal-tab-content').forEach(c => c.style.display = 'none');
+      document.querySelectorAll('#stockDetailModal .modal-body .btn, #stockDetailModal div[style*="overflow-x:auto"] .btn').forEach(b => b.classList.remove('btn-primary'));
+      const activeEl = document.getElementById(tabId);
+      if (activeEl) activeEl.style.display = 'block';
+      if (btn) btn.classList.add('btn-primary');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+      if (id === 'stockDetailModal' && modalStockChartInstance) {
+        modalStockChartInstance.destroy();
+        modalStockChartInstance = null;
+      }
+    }
+    function closeModalOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+
+    // 13. EXPORT EXCEL REPORT (Authenticated)
+    async function exportExcelReport() {
+      const base = (window.location.protocol === 'file:') ? 'http://127.0.0.1:8000' : API_BASE;
+      const token = getAuthToken();
+      try {
+        const res = await fetch(`${base}/api/export/excel`, {
+          headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        });
+        if (res.status === 401) {
+          setAuthToken('');
+          lockAppToLogin('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+          return;
+        }
+        if (!res.ok) throw new Error('Không thể xuất file Excel');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'VNIndex_AI_Quant_Report.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        alert('Lỗi xuất báo cáo Excel: ' + (err.message || err));
+      }
+    }
+
+    // 14. AUTHENTICATION FLOW
+    function toggleLoginPassword() {
+      const pw = document.getElementById('loginPassword');
+      if (!pw) return;
+      pw.type = (pw.type === 'password') ? 'text' : 'password';
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const username = (document.getElementById('loginUsername')?.value || '').trim();
+      const password = document.getElementById('loginPassword')?.value || '';
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginSubmitBtn');
+
+      if (errEl) errEl.style.display = 'none';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Đang xác thực...';
+      }
+
+      try {
+        const res = await fetchApi('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        if (res && res.access_token) {
+          setAuthToken(res.access_token);
+          document.getElementById('loginPassword').value = '';
+          unlockAppForUser(res.user?.username || username);
+        } else {
+          throw new Error('Không nhận được token đăng nhập.');
+        }
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = err.message || 'Sai tài khoản hoặc mật khẩu.';
+          errEl.style.display = 'block';
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '🔐 Đăng Nhập Hệ Thống';
+        }
+      }
+    }
+
+    async function handleLogout() {
+      try {
+        await fetchApi('/api/auth/logout', { method: 'POST' });
+      } catch (_) {}
+      setAuthToken('');
+      lockAppToLogin();
+    }
+
+    async function checkAuthAndBoot() {
+      try {
+        const me = await fetchApi('/api/auth/me');
+        if (me && me.authenticated) {
+          unlockAppForUser(me.username);
+          return;
+        }
+      } catch (_) {}
+      lockAppToLogin();
+    }
+
+    // 15. INITIALIZATION & REFRESH (High Performance Staggered Loading)
+    function refreshAllModules(force = false) {
+      initCopilotApiKey();
+      // 1. Critical first-paint modules (load & render immediately in < 80ms)
+      loadTickerAndSession();
+      loadMarketOverview(force);
+      loadAiNews(force);
+
+      // 2. Secondary modules load smoothly in background without freezing the UI
+      setTimeout(() => {
+        loadStockRecommendations(force);
+        loadPortfolio();
+        loadTrackRecord();
+        loadAlertsList();
+        loadWatchlist();
+      }, 50);
+    }
+
+    // Startup: Check active session before loading data
+    checkAuthAndBoot();
+  </script>
+</body>
+</html>
