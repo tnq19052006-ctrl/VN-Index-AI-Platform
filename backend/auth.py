@@ -135,7 +135,7 @@ def authenticate_user(username: str, password: str) -> Optional[Dict[str, Any]]:
         return None
     with vn_market._db() as con:
         row = con.execute(
-            "SELECT id, username, password_hash, role FROM users WHERE username = ?",
+            "SELECT id, username, password_hash, role FROM users WHERE LOWER(username) = LOWER(?)",
             (clean_user,)
         ).fetchone()
     if not row or not verify_password(password, row['password_hash']):
