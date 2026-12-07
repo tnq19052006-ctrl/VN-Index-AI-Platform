@@ -1,12 +1,120 @@
-VN-Index-AI-Platform/
-│
-├── app.py                 ← CODE GIAO DIỆN STREAMLIT
-├── requirements.txt
-├── run.py
-│
-├── backend/
-│   ├── main.py
-│   └── vn_market.py
-│
-└── frontend/
-    └── index.html
+        exchange = st.selectbox("Sàn", ["ALL", "HOSE", "HNX", "UPCOM"])
+        sector = st.selectbox("Ngành", ["ALL"] + sorted(set(vn_market.SECTOR_MAP.values())))
+    with b:
+        tier = st.selectbox("Xếp hạng", ["ALL", "A", "B", "C"])
+        pattern = st.selectbox("Mẫu hình", ["ALL", "BREAKOUT", "PULLBACK", "REVERSAL"])
+    with c:
+        style = st.selectbox("Phong cách", ["ALL", "GROWTH", "VALUE", "MOMENTUM"])
+        min_score = st.slider("Điểm AI tối thiểu", 0, 100, 0)
+    search = st.text_input("Tìm mã cổ phiếu", "")
+    limit = st.slider("Số kết quả", 10, 200, 60, 10)
+    if st.button("Chạy bộ lọc", type="primary"):
+        result = safe_call(
+            "bộ lọc cổ phiếu", vn_market.get_stock_screener,
+            sector=sector, exchange=exchange, tier=tier, pattern=pattern,
+            style=style, min_score=float(min_score), search=search,
+            limit=limit, refresh=False
+        )
+        show_payload(result, "Kết quả sàng lọc")
+    st.divider()
+    recs = safe_call("cổ phiếu khuyến nghị", vn_market.stock_ranking, False, 30, sector_filter="ALL")
+    show_payload(recs, "Xếp hạng cổ phiếu AI")
+
+elif page == "Danh mục đầu tư":
+    st.subheader("Danh mục thực tế")
+    portfolio = safe_call("danh mục", vn_market.get_portfolio)
+    show_payload(portfolio)
+    advisor = safe_call("Portfolio Advisor", vn_market.get_portfolio_advisor)
+    show_payload(advisor, "AI Portfolio Advisor")
+    st.divider()
+    st.subheader("Thêm vị thế")
+    with st.form("add_holding"):
+        s1, s2, s3 = st.columns(3)
+        symbol = s1.text_input("Mã cổ phiếu").upper().strip()
+        shares = s2.number_input("Số lượng", min_value=100, step=100, value=100)
+        buy_price = s3.number_input("Giá vốn (nghìn đồng)", min_value=0.0, step=0.1)
+        buy_date = st.text_input("Ngày mua (YYYY-MM-DD, không bắt buộc)")
+        notes = st.text_input("Ghi chú")
+        add = st.form_submit_button("Thêm vào danh mục", type="primary")
+    if add:
+        if symbol and buy_price > 0:
+            result = safe_call("thêm vị thế", vn_market.add_portfolio_item,
+                               symbol, int(shares), float(buy_price), buy_date, notes)
+            show_payload(result)
+            st.rerun()
+        else:
+            st.error("Vui lòng nhập mã cổ phiếu và giá vốn hợp lệ.")
+
+elif page == "AI Copilot":
+    st.subheader("Trợ lý phân tích cổ phiếu")
+    provider = st.selectbox("Nhà cung cấp AI", ["gemini"], index=0)
+    question = st.text_area("Câu hỏi", placeholder="Ví dụ: Phân tích kỹ thuật và rủi ro của HPG...")
+    api_key = st.text_input("Gemini API Key (nếu chưa cấu hình trong Secrets)", type="password")
+    if st.button("Gửi câu hỏi", type="primary", disabled=not question.strip()):
+        key = api_key or os.getenv("GEMINI_API_KEY", "")
+        answer = safe_call("AI Copilot", vn_market.answer_ai_copilot,
+                           question, api_key=key or None, provider=provider)
+        show_payload(answer, "Kết quả phân tích")
+    show_payload(safe_call("bản tin AI hàng ngày", vn_market.get_ai_daily_briefing), "AI Daily Briefing")
+
+elif page == "Tin tức thị trường":
+    news = safe_call("tin tức thị trường", vn_market.get_market_news)
+    show_payload(news, "Tin tức mới")
+    ai_news = safe_call("tin tức AI và cảm xúc", vn_market.get_ai_news, refresh=False)
+    show_payload(ai_news, "AI News & Sentiment")
+    flow = safe_call("dòng tiền tổ chức", vn_market.get_institutional_flow)
+    show_payload(flow, "Dòng tiền tổ chức")
+    st.caption("Nếu backend không có nguồn dữ liệu xác minh cho một trường, hệ thống cần hiển thị trạng thái thiếu dữ liệu thay vì tự tạo số liệu.")
+
+elif page == "Cảnh báo giá":
+    show_payload(safe_call("danh sách cảnh báo", vn_market.get_alerts), "Cảnh báo đang theo dõi")
+    with st.form("new_alert"):
+        x1, x2, x3 = st.columns(3)
+        symbol = x1.text_input("Mã cổ phiếu", "FPT").upper().strip()
+        alert_type = x2.selectbox("Loại cảnh báo", ["PRICE", "RSI", "VOLUME"])
+        condition = x3.selectbox("Điều kiện", ["GREATER_THAN", "LESS_THAN"])
+        target = st.number_input("Ngưỡng giá / giá trị", min_value=0.0, value=100.0)
+        note = st.text_input("Ghi chú")
+        create = st.form_submit_button("Tạo cảnh báo", type="primary")
+    if create:
+        result = safe_call("tạo cảnh báo", vn_market.create_alert,
+                           symbol, alert_type, float(target), condition, note)
+        show_payload(result)
+        st.rerun()
+    if st.button("Kiểm tra cảnh báo ngay"):
+        show_payload(safe_call("quét cảnh báo", vn_market.check_alerts), "Kết quả quét")
+
+elif page == "Backtesting":
+    st.subheader("Kiểm thử chiến lược")
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        strategy = st.selectbox("Chiến lược", [
+            "AI_MULTI_FACTOR", "EMA_GOLDEN_CROSS",
+            "BOLLINGER_MEAN_REVERSION", "BREAKOUT_20D_VOLUME"
+        ])
+    with c2:
+        symbol = st.selectbox("Tài sản", ["VNINDEX", "VN30", "FPT", "HPG", "VCB", "SSI"])
+    with c3:
+        period = st.selectbox("Dữ liệu", ["1Y", "2Y", "5Y"], index=1)
+    capital = st.number_input("Vốn ban đầu (VND)", min_value=10_000_000.0,
+                              value=100_000_000.0, step=10_000_000.0)
+    if st.button("Chạy Backtest", type="primary"):
+        result = safe_call("backtesting", vn_market.run_backtest,
+                           strategy, symbol, period, float(capital))
+        show_payload(result, "Kết quả Backtest")
+    show_payload(safe_call("hiệu suất tín hiệu", vn_market.get_signals_performance), "Signal Performance")
+
+elif page == "Watchlist":
+    show_payload(safe_call("watchlist", vn_market.get_watchlist), "Danh sách theo dõi")
+    with st.form("watch_add"):
+        symbol = st.text_input("Thêm mã vào Watchlist").upper().strip()
+        add = st.form_submit_button("Thêm mã", type="primary")
+    if add and symbol:
+        show_payload(safe_call("thêm watchlist", vn_market.add_watchlist, symbol))
+        st.rerun()
+
+st.divider()
+st.caption(
+    "VN-Index AI · Công cụ hỗ trợ phân tích, không phải cam kết lợi nhuận. "
+    "Dữ liệu có thể bị trễ hoặc gián đoạn tùy nguồn cung cấp."
+)
