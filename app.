@@ -1,0 +1,12 @@
+VN-Index-AI-Platform/
+│
+├── app.py                 ← CODE GIAO DIỆN STREAMLIT
+├── requirements.txt
+├── run.py
+│
+├── backend/
+│   ├── main.py
+│   └── vn_market.py
+│
+└── frontend/
+    └── index.html
